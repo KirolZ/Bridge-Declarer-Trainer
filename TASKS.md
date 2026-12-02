@@ -1195,3 +1195,23 @@ e2e 26.2 ผ่านทั้ง desktop + มือถือ, check ทั้�
 >
 > **ส่งต่อ:** branch ต่อจาก `feature/large-screen-cards` (M37) — merge M37 ก่อน หรือ merge branch นี้ซึ่งมี M37 อยู่แล้ว; หน้าวิเคราะห์การประมูลเป็น M39 (รอข้อมูลการเล่นจริง)
 
+
+## M39 — แก้ path หลังย้ายโฟลเดอร์ไป `D:\Hobby\BridgeProjects\Trainer`
+
+> ที่มา (2026-12-02): ผู้ใช้ย้ายโปรเจกต์ bridge ไปรวมใน `D:\Hobby\BridgeProjects\` (`D:\Hobby\Bridge` → `D:\Hobby\BridgeProjects\Trainer`)
+> แล้วสั่ง "แก้ให้เรียบร้อย" — skill `/finish-task` ยัง `cd /d/Hobby/Bridge` ซึ่งไม่มีแล้ว · หน้าวิเคราะห์การประมูลที่จองเลข M39 ไว้ไม่ใช้เลขนี้แล้ว
+> (ดู DECISIONS M39) · branch `chore/fix-paths`
+
+- [x] **39.1** `.claude/skills/finish-task/SKILL.md` — คำสั่ง check ใช้ `cd /d/Hobby/BridgeProjects/Trainer`
+- [x] **39.2** เอกสาร: SPEC §3 root ของ repo = `D:\Hobby\BridgeProjects\Trainer`; บันทึกเก่าใน TASKS / DECISIONS ไม่เขียนทับ
+- [x] **39.3** test: ไม่มีโค้ดเปลี่ยน — รันคำสั่ง check ตาม skill ที่แก้แล้วจาก path ใหม่ (ยืนยันว่า `node_modules` ใช้ได้หลังย้าย)
+
+**เสร็จเมื่อ:** ค้น `Hobby/Bridge` / `Hobby\Bridge` ที่ไม่ใช่ `BridgeProjects` ใน repo เจอแค่ในบันทึกเก่า (TASKS / DECISIONS), check ทั้งหมดผ่านจาก path ใหม่
+
+> **สถานะ (2026-12-02):** M39 เสร็จ — skill `finish-task` ใช้ `cd /d/Hobby/BridgeProjects/Trainer`, SPEC §3 root = `D:\Hobby\BridgeProjects\Trainer`
+> ค้น path เก่าทั้ง repo เจอแค่ในบันทึกเก่าของ TASKS / DECISIONS (ไม่เขียนทับ); นอก repo แก้แผนใน `D:\Hobby\BridgeProjects\plans\`
+> (เลข milestone ของหน้าวิเคราะห์การประมูล, path BJJ ใน `AUCTION_PLAN.md`) และ skill `finish-task` ของ BJJ (commit `M23: fix` ใน repo BJJ)
+> ไม่มีโค้ดเปลี่ยน — รันจาก path ใหม่: `pnpm test` 879 ข้อ, `pnpm test:e2e` 162 ข้อผ่าน, lint / typecheck / format ผ่าน
+>
+> **ส่งต่อ:** หน้าวิเคราะห์การประมูลไม่ได้ใช้ M39 แล้ว ได้เลขถัดไปตอนเริ่มทำ (หลัง backend M40) · โฟลเดอร์ข้อมูล Claude ของที่อยู่เดิม
+> (`~/.claude/projects/D--Hobby-Bridge`, `D--Hobby-Bridgejingjing`) ยังอยู่ ข้อมูลมีครบที่ใหม่แล้ว ผู้ใช้ลบเองได้

@@ -35,7 +35,7 @@
 ## 3. โครงสร้าง Repo
 
 ```
-bridge/                     # = D:\Hobby\Bridge (ใช้โฟลเดอร์นี้เป็น root เลย)
+bridge/                     # = D:\Hobby\BridgeProjects\Trainer (ใช้โฟลเดอร์นี้เป็น root เลย)
 ├── src/
 │   ├── engine/             # กติกา bridge ล้วน (pure TS): card, deal, play, scoring, encode, auction
 │   ├── solver/             # double-dummy solver: DDS ใน wasm (ใช้ในแอป) + solver TS และ reference brute-force (ใช้เทียบใน test) — §5

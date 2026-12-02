@@ -15,8 +15,8 @@ description: Close a piece of work in the Bridge Trainer repo the same way every
 ## 2. รัน check ทั้งหมด (ผ่าน Bash)
 
 ```bash
-cd /d/Hobby/Bridge && pnpm format:check && pnpm lint && pnpm typecheck && pnpm test
-cd /d/Hobby/Bridge && pnpm test:e2e      # desktop + มือถือ (Pixel 7), timeout ยาว
+cd /d/Hobby/BridgeProjects/Trainer && pnpm format:check && pnpm lint && pnpm typecheck && pnpm test
+cd /d/Hobby/BridgeProjects/Trainer && pnpm test:e2e      # desktop + มือถือ (Pixel 7), timeout ยาว
 ```
 
 - แตะ `src/solver/` → `pnpm bench` แล้วจดผล p50 / p95 ใน DECISIONS
