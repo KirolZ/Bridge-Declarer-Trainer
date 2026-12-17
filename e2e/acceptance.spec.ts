@@ -195,10 +195,22 @@ test('the feedback button opens a box to copy the address or start an email', as
   expect(en.body).toContain('language: en');
 });
 
+// TASKS M40: the real address (E2E_BASE_URL=https://bridge-trainer.1cu.dev) is not a test host.
+const onTestHost = (url: string) =>
+  /^(localhost|127\.0\.0\.1|(.+\.)?pages\.dev)$/.test(new URL(url).hostname);
+
+test('the real address shows no test-site notice', async ({ page }) => {
+  await page.goto('/');
+  test.skip(onTestHost(page.url()), 'only against a real domain (E2E_BASE_URL)');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByTestId('test-site-notice')).toHaveCount(0);
+});
+
 // TASKS M26: the e2e server runs on localhost, a test host, so the home page shows the notice.
 test('the test-site notice shows on the home page until it is closed', async ({ page }) => {
   const errors = collectErrors(page);
   await page.goto('/');
+  test.skip(!onTestHost(page.url()), 'the real address has no notice (test above)');
   const notice = page.getByTestId('test-site-notice');
   // The text alone (the close button's ✕ is part of the bar's text).
   const text = notice.getByTestId('test-site-notice-text');

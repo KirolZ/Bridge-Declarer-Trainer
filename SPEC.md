@@ -46,6 +46,7 @@ bridge/                     # = D:\Hobby\BridgeProjects\Trainer (ใช้โฟ
 │   ├── learn/              # คู่มือมือใหม่: เนื้อหาแต่ละบท + ข้อมูลแบบฝึก (§7.7)
 │   ├── i18n/               # ข้อความหน้าจอสองภาษา: th.ts (ต้นฉบับ) + en.ts (type บังคับ key ครบ)
 │   ├── ui/                 # React components + pages
+│   ├── boot.ts             # รันก่อนทุก module: ย้ายจากที่อยู่เดิม / รับข้อมูลที่ย้ายมา (§9, M40)
 │   └── main.tsx
 ├── bench/                  # สคริปต์วัดความเร็ว solver (รันด้วย Node)
 ├── native/dds/             # bridge.cpp: ฟังก์ชัน C ที่ wasm ของ DDS export ให้ src/solver/dds.ts
@@ -504,11 +505,20 @@ ddTable(deal: Deal): Record<Strain, number>;
 - หน้าอื่น: หน้าแรก (เริ่มเล่น + คู่มือ + ตั้งค่า + ปุ่มภาษาเป็นธงชาติ ไทย / สหราชอาณาจักร มุมขวาบน + ปุ่มลอย "ติดต่อ" มุมขวาล่าง — M23), หน้าสรุปผล / ดูย้อนหลัง, หน้าสถิติ, คู่มือ (§7.7 — รายการบท, หน้าบทเรียน, หน้าแบบฝึก, อภิธานศัพท์)
 - การลงไพ่ (ตั้งค่า §7.6): ค่าเริ่มต้นเป็นโหมดยืนยัน (M24 — ผู้เล่นที่บันทึกตั้งค่าไว้แล้วได้ค่าเดิม) หรือเลือกแตะใบที่ลงได้แล้วลงทันที — โหมดยืนยัน: แตะแรกเลือกใบ (กรอบทอง, มือ South ยกขึ้น, dummy เลื่อนออกข้าง) และไพ่ใบนั้นไปรอแบบจางในช่อง trick ของมือนั้นพร้อมป้าย "แตะเพื่อลง" ลงจริงเมื่อแตะไพ่กลางโต๊ะหรือแตะใบเดิมในมือซ้ำ ยกเลิกด้วยการแตะที่อื่นบนโต๊ะหรือ Esc ใช้ทั้งโต๊ะเล่นและแบบฝึกเดินไพ่ในคู่มือ
 - **แจ้งปัญหา / ข้อเสนอแนะ** (M23): ปุ่มลอยมุมขวาล่างของหน้าแรก "ติดต่อ" (อังกฤษ "Contact") เปิดกล่องเหนือปุ่ม (หัวข้อ, ข้อความชวนส่ง, ช่องที่อยู่อีเมล `shinhiichi0@gmail.com` พร้อมปุ่ม "คัดลอก" และปุ่ม "ส่งอีเมล") ตอนกล่องเปิดปุ่มลอยเป็น "ปิด" ปิดได้ด้วยปุ่มนั้น, Esc หรือแตะนอกกล่อง "ส่งอีเมล" เป็นลิงก์ `mailto:` (`FEEDBACK_EMAIL` / `feedbackMailto` ใน `src/game/feedback.ts`) มีหัวเรื่องและเนื้อความตั้งต้นตามภาษาที่ตั้งไว้ ท้ายเนื้อความแนบข้อมูลช่วยหาบั๊ก: ที่อยู่หน้า, ภาษา, ขนาดจอ, user agent ของ browser — เครื่องที่ไม่มีโปรแกรมอีเมลกดแล้วไม่เกิดอะไร จึงมีปุ่มคัดลอกที่อยู่ (คัดลอกไม่ได้ → เลือกข้อความไว้ให้คัดลอกเอง)
-- **แถบแจ้งเว็บทดสอบ** (M26): หน้าแรกมีแถบสั้นเหนือชื่อแอป (ไม่มีไอคอน) "นี่เป็นเว็บทดสอบ ที่อยู่เว็บอาจเปลี่ยนในอนาคต" (อังกฤษ "This is a test site. Its address may change in the future.") พร้อมปุ่ม ✕ ปิดแล้วจำไว้ในเบราว์เซอร์ (`bridge-trainer.test-notice.v1`) — แสดงเฉพาะเมื่อเปิดจากโดเมนทดสอบ: `*.pages.dev` (Cloudflare Pages ทั้ง production และ preview ของ branch) และ `localhost` / `127.0.0.1` (`isTestSite` ใน `src/game/testSite.ts`) โดเมนอื่น (เช่นโดเมนจริงในอนาคต หรือ Docker บนเครื่องอื่น) ไม่แสดง
+- **แถบแจ้งเว็บทดสอบ** (M26): หน้าแรกมีแถบสั้นเหนือชื่อแอป (ไม่มีไอคอน) "นี่เป็นเว็บทดสอบ ที่อยู่เว็บอาจเปลี่ยนในอนาคต" (อังกฤษ "This is a test site. Its address may change in the future.") พร้อมปุ่ม ✕ ปิดแล้วจำไว้ในเบราว์เซอร์ (`bridge-trainer.test-notice.v1`) — แสดงเฉพาะเมื่อเปิดจากโดเมนทดสอบ: `*.pages.dev` (Cloudflare Pages ทั้ง production และ preview ของ branch) และ `localhost` / `127.0.0.1` (`isTestSite` ใน `src/game/testSite.ts`) โดเมนอื่น (เช่นโดเมนจริง `bridge-trainer.1cu.dev` หรือ Docker บนเครื่องอื่น) ไม่แสดง — ตั้งแต่ M40 production เดิม `bridge-trainer.pages.dev` ส่งต่อไปโดเมนจริงก่อนวาดหน้า จึงเหลือเฉพาะ preview ของ branch และเครื่องตัวเองที่เห็นแถบ
 - ใช้คีย์บอร์ดได้: Tab เลื่อนไปทีละใบที่ลงได้, Enter ลงไพ่, `H` คำใบ้, `U` ย้อน (เฉพาะโหมดมือใหม่), `A` เปิด / ปิดแผ่นการประมูล (จอที่มีแผ่น — < 1280 px ยกเว้นจอสูงที่ตารางอยู่เหนือโต๊ะ, มือที่มีการประมูล) (โหมดยืนยัน: Enter ครั้งแรกเลือก ครั้งที่สองลง, Esc ยกเลิก)
 
 ## 9. Deploy
 
+- **production:** `https://bridge-trainer.1cu.dev` — custom domain ของ Cloudflare Pages project `bridge-trainer` (deploy จาก `main`),
+  preview ของ branch ยังอยู่ที่ `<branch>.bridge-trainer.pages.dev`
+- **ย้ายจาก `bridge-trainer.pages.dev`** (M40 — `src/game/move.ts`, `src/boot.ts`): `localStorage` ผูกกับโดเมน จึงไม่ใช้ redirect ฝั่ง server
+  - เปิดจาก host `bridge-trainer.pages.dev` (host นี้ตรง ๆ เท่านั้น) → ก่อนวาดหน้า `location.replace` ไป
+    `https://bridge-trainer.1cu.dev/#/import?d=<JSON ของตั้งค่า / สถิติ / ความคืบหน้าคู่มือ>&next=<route เดิม>` (อยู่หลัง `#` จึงไม่ถูกส่งไป server)
+  - `#/import` (ทุก host): รับเฉพาะ key ที่เบราว์เซอร์นี้ยังไม่มี และค่าเป็น object (ยาวไม่เกิน 16,384 ตัวอักษร) แล้ว `history.replaceState` ไป `#<next>`
+    (`next` ต้องขึ้นต้นด้วย `/` และไม่ใช่ `/import` ไม่งั้นไปหน้าแรก) — ข้อมูลไม่ค้างในแถบที่อยู่ / ประวัติ, ข้อมูลเสียก็ยังเปิดแอปตามปกติ
+  - ทำงานใน `src/boot.ts` ซึ่งเป็น import แรกของ `main.tsx` เพราะ store อ่าน storage และ router อ่านที่อยู่ตอน module โหลด
+  - ภายหลัง (ราว 1–3 เดือนหลัง deploy M40) เปลี่ยนเป็น Bulk Redirect 301 เฉพาะ host นี้ แล้วเอาโค้ดย้ายออก (`#` ตามไปเองหลัง redirect)
 - `pnpm build` ได้ `dist/` เป็นไฟล์ static เปิดจาก nginx ตัวไหนก็ได้ (และใช้กับ GitHub Pages ได้เพราะเป็น hash routing)
 - `Dockerfile` แบบ multi-stage: build ด้วย node:20-alpine → เสิร์ฟด้วย `nginxinc/nginx-unprivileged` พอร์ต 8080 ภายใน container
 - `docker-compose.yml` มี service เดียว `web` เปิดพอร์ต `${APP_PORT:-8081}:8080` (ค่าเริ่มต้น 8081 จะได้ไม่ชนกับ Blackjack) ตั้งชื่อ project ตายตัว `name: bridge-trainer` และ image `bridge-trainer-web:latest`

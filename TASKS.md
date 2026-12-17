@@ -1217,3 +1217,34 @@ e2e 26.2 ผ่านทั้ง desktop + มือถือ, check ทั้�
 > (`~/.claude/projects/D--Hobby-Bridge`, `D--Hobby-Bridgejingjing`) ยังอยู่ ข้อมูลมีครบที่ใหม่แล้ว ผู้ใช้ลบเองได้
 >
 > **สถานะ (2026-12-02, ต่อ):** ผู้ใช้ลบโฟลเดอร์ข้อมูล Claude ของที่อยู่เดิมทั้งสองแล้ว — เหลือแค่ `D--Hobby-BridgeProjects-Trainer` / `-Bridgejingjing`
+
+## M40 — ย้ายไป `bridge-trainer.1cu.dev` + พาข้อมูลจากเว็บเดิมไปด้วย
+
+> ที่มา (2026-12-17): ขั้น 1 ของแผน backend (`D:\Hobby\BridgeProjects\plans\backend\BACKEND_PLAN.md`) — ผู้ใช้ซื้อโดเมน `1cu.dev`
+> และต่อ `bridge-trainer.1cu.dev` เข้ากับ Pages project `bridge-trainer` แล้ว (header ตรงกับ `pages.dev`) ผู้ใช้ต้องการปิด
+> `bridge-trainer.pages.dev` แต่ลบที่อยู่นี้ไม่ได้ และ `localStorage` ผูกกับโดเมน → เลือก "redirect ด้วย JS พาข้อมูลไปก่อน
+> สัก 1–3 เดือน แล้วค่อยเปลี่ยนเป็น Bulk Redirect" · ข้อมูลที่เว็บใหม่มีแล้วไม่ทับ · ไม่มีแถบแจ้งว่าย้าย · branch `chore/move-to-1cu-dev`
+
+- [x] **40.1** (ผู้ใช้) ซื้อ `1cu.dev`, custom domain `bridge-trainer.1cu.dev` ของ Pages project `bridge-trainer`
+- [x] **40.2** เปิดจาก `bridge-trainer.pages.dev` (host นี้เท่านั้น — ไม่รวม preview ของ branch / localhost / Docker) →
+      ก่อนวาดหน้า `location.replace` ไป `https://bridge-trainer.1cu.dev/#/import?d=<ตั้งค่า / สถิติ / ความคืบหน้าคู่มือ>&next=<route เดิม>`
+- [x] **40.3** `#/import` (ก่อนวาดหน้า): รับเฉพาะ key ที่เว็บนี้ยังไม่มี, ค่าต้องเป็น object, ข้อมูลยาวเกินกำหนดไม่รับ,
+      แล้ว `history.replaceState` ไป `#<next>` (ไม่ขึ้นต้นด้วย `/` → หน้าแรก) ข้อมูลไม่ค้างใน URL / ประวัติ
+- [x] **40.4** test: unit (host ไหน redirect, URL ที่ได้, import — มีของเดิม / ข้อมูลเสีย / next แปลก / storage ใช้ไม่ได้),
+      e2e `#/import` → สถิติ / ตั้งค่า / คู่มือขึ้นและไปถึงหน้า `next`, ไม่ทับของเดิม (desktop + มือถือ);
+      acceptance แถบเว็บทดสอบ: โดเมนจริงต้องไม่มีแถบ (รันกับ `E2E_BASE_URL=https://bridge-trainer.1cu.dev` ได้)
+- [x] **40.5** เอกสาร: SPEC §8 (แถบเว็บทดสอบ), §9 (ที่อยู่ production + การย้าย), README ส่วน Cloudflare Pages, DECISIONS M40
+
+**เสร็จเมื่อ:** check ครบตาม `/finish-task`; หลัง deploy เปิด `bridge-trainer.pages.dev/#/play/...` บนเครื่องที่มีสถิติแล้วไปถึงมือเดิมบน
+`bridge-trainer.1cu.dev` พร้อมสถิติ, acceptance e2e ผ่านกับ `E2E_BASE_URL=https://bridge-trainer.1cu.dev`
+
+> **สถานะ (2026-12-17):** M40 เสร็จ (รอ deploy) — `src/game/move.ts` (`moveTarget` / `importMoved`), `src/boot.ts` (import แรกของ `main.tsx`:
+> ที่อยู่เดิมส่งต่อก่อนวาดหน้า, `#/import` รับข้อมูลแล้ว `replaceState` ไป `next`) — ดู DECISIONS M40; SPEC §3 / §8 / §9, README ส่วน Cloudflare Pages
+> test: `src/game/move.test.ts` 12 ข้อ, `e2e/move.spec.ts` 4 test (รวมการย้ายข้ามสอง origin จริงด้วย `page.route`), acceptance แยก test แถบเว็บทดสอบตาม host
+> — `pnpm test` 891 ข้อ, `pnpm test:e2e` 170 ข้อผ่าน (ข้าม 2 = test ของโดเมนจริง), lint / typecheck / format ผ่าน;
+> acceptance กับ `E2E_BASE_URL=https://bridge-trainer.1cu.dev` (ยังเป็น build M38) 12 ผ่าน — ไม่มีแถบเว็บทดสอบ, header ครบ
+> ไม่มีหน้าจอเปลี่ยน (ไม่ได้ถ่ายภาพ 1280 / 360 px — ไม่มี UI ใหม่ แถบที่หายตรวจด้วย e2e)
+>
+> **ส่งต่อ:** เงื่อนไข "หลัง deploy" ยังไม่ได้ตรวจ — merge เข้า `main` แล้ว Pages จะ deploy ให้ทั้งสองโดเมน จากนั้นเปิด
+> `bridge-trainer.pages.dev/#/play/...` บนเครื่องที่มีสถิติ ต้องไปถึงมือเดิมบน `bridge-trainer.1cu.dev` พร้อมสถิติ ·
+> ราว 1–3 เดือนหลัง deploy: milestone ใหม่ — Bulk Redirect 301 เฉพาะ host `bridge-trainer.pages.dev` แล้วเอา `move.ts` / `boot.ts` ออก

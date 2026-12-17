@@ -135,7 +135,12 @@ pnpm build && pnpm dlx wrangler pages deploy dist --project-name bridge-trainer
 
 (DDS wasm อยู่ใน git แล้ว ที่ `src/solver/dds/dds-wasm.mjs` เครื่อง build ของ Cloudflare จึงไม่ต้องมี Emscripten)
 
-ตรวจ header หลัง deploy: `curl -sI https://bridge-trainer.pages.dev/ | grep -i content-security`
+ตรวจ header หลัง deploy: `curl -sI https://bridge-trainer.1cu.dev/ | grep -i content-security`
+
+**ที่อยู่จริง** (M40): `https://bridge-trainer.1cu.dev` — project → Custom domains → Set up a custom domain (Cloudflare สร้าง CNAME ไป
+`bridge-trainer.pages.dev` ให้เอง) ส่วน `bridge-trainer.pages.dev` ปิดทิ้งไม่ได้ แอปจึงส่งคนที่เปิดที่อยู่นั้นไปที่อยู่จริงพร้อมตั้งค่า / สถิติ /
+ความคืบหน้าคู่มือ (SPEC §9) preview ของ branch ไม่ถูกส่งต่อ ตรวจโดเมนจริงด้วย
+`E2E_BASE_URL=https://bridge-trainer.1cu.dev pnpm test:e2e acceptance`
 
 ### ให้คนใน LAN เข้า
 
