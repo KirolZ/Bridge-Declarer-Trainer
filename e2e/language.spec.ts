@@ -300,3 +300,20 @@ test.describe('phone width', () => {
     await noSideScroll(page);
   });
 });
+
+// TASKS M41: on a wide screen the note under "not yet" stays on one line in both languages.
+test('the note under "not yet" is one line where there is room', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  const welcome = page.getByTestId('welcome');
+  const lines = () =>
+    welcome
+      .getByRole('button')
+      .first()
+      .locator('span')
+      .evaluate((s) => Math.round(s.clientHeight / parseFloat(getComputedStyle(s).lineHeight)));
+  expect(await lines()).toBe(1);
+  await page.getByTestId('language-switch').getByRole('button', { name: 'English' }).click();
+  await expect(welcome.getByRole('button', { name: /Not yet/ })).toBeVisible();
+  expect(await lines()).toBe(1);
+});

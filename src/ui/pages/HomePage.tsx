@@ -85,9 +85,14 @@ function Welcome({
         {t.home.welcomeTitle}
       </h2>
       <div className="flex w-full flex-col gap-2 sm:flex-row">
-        <button type="button" onClick={onNew} className={`${PRIMARY} flex-1 px-4 text-base`}>
+        {/* Equal halves, but from 640 px "Not yet" is never narrower than its note on one line (TASKS M41). */}
+        <button
+          type="button"
+          onClick={onNew}
+          className={`${PRIMARY} flex-1 px-4 text-base sm:min-w-max`}
+        >
           {t.home.welcomeNew}
-          <span className="block text-sm font-normal">{t.home.welcomeNewNote}</span>
+          <span className="block text-sm font-normal text-balance">{t.home.welcomeNewNote}</span>
         </button>
         <button
           type="button"
