@@ -1248,6 +1248,11 @@ e2e 26.2 ผ่านทั้ง desktop + มือถือ, check ทั้�
 > **ส่งต่อ:** เงื่อนไข "หลัง deploy" ยังไม่ได้ตรวจ — merge เข้า `main` แล้ว Pages จะ deploy ให้ทั้งสองโดเมน จากนั้นเปิด
 > `bridge-trainer.pages.dev/#/play/...` บนเครื่องที่มีสถิติ ต้องไปถึงมือเดิมบน `bridge-trainer.1cu.dev` พร้อมสถิติ ·
 > ราว 1–3 เดือนหลัง deploy: milestone ใหม่ — Bulk Redirect 301 เฉพาะ host `bridge-trainer.pages.dev` แล้วเอา `move.ts` / `boot.ts` ออก
+>
+> **สถานะ (2026-12-17, หลัง deploy):** merge M40 + M41 เข้า `main` (fast-forward) และ push แล้ว Pages deploy ให้ทั้งสองโดเมน (`index-BCfRKSdr.js`) —
+> ตรวจกับเว็บจริงด้วย Playwright: เครื่องที่มีสถิติบน `bridge-trainer.pages.dev` เปิด `#/play/GNA8WobYT233o4lpzA/3H` → ไปถึงมือเดิม (3♥)
+> บน `bridge-trainer.1cu.dev` พร้อมสถิติครบ ไม่มี error ใน console (desktop + มือถือ); acceptance + language กับ `E2E_BASE_URL=https://bridge-trainer.1cu.dev`
+> 26 ผ่าน (ข้าม 2 = test แถบเว็บทดสอบที่ใช้เฉพาะ host ทดสอบ) — เงื่อนไข "เสร็จเมื่อ" ครบ
 
 ## M41 — คำอธิบายใต้ "Not yet" ไม่ตัดบรรทัดเมื่อที่พอ
 
