@@ -60,3 +60,20 @@ export function withTipDismissed(p: LearnProgress, id: string): LearnProgress {
   if (p.tips.includes(id)) return p;
   return { ...p, tips: [...p.tips, id] };
 }
+
+/**
+ * Everything in either (TASKS M44): progress only grows, so the account and this device add up.
+ * `p` itself when `other` brings nothing new.
+ */
+export function mergeProgress(p: LearnProgress, other: LearnProgress): LearnProgress {
+  const read = [...new Set([...p.read, ...other.read])].sort((a, b) => a - b);
+  const passed = [...new Set([...p.passed, ...other.passed])];
+  const tips = [...new Set([...p.tips, ...other.tips])];
+  const welcomed = p.welcomed || other.welcomed;
+  const same =
+    read.length === p.read.length &&
+    passed.length === p.passed.length &&
+    tips.length === p.tips.length &&
+    welcomed === p.welcomed;
+  return same ? p : { read, passed, welcomed, tips };
+}

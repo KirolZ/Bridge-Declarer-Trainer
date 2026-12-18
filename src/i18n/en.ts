@@ -179,16 +179,18 @@ export const en: Messages = {
     title: 'Account',
     loading: 'Loading…',
     guestNote:
-      'You can play everything without logging in. An account is for the leaderboard that is coming; it uses only the name on your Google account, not your email.',
+      'You can play everything without logging in. Logged in, your settings and guide progress follow you to every device with the same account (and the account is for the leaderboard that is coming). It uses only the name on your Google account, not your email.',
     login: 'Log in with Google',
     loggedInAs: 'Logged in as',
     userNote:
-      'Stats, settings and guide progress stay in this browser; they are not tied to the account.',
+      'Your settings and guide progress are tied to this account: log in on another device and they are the same there. Stats stay in this browser only.',
+    syncFailed:
+      'Could not save to the account. Everything is kept on this device and will be sent again at the next change or the next visit.',
     logout: 'Log out',
     deleteAccount: 'Delete account',
     deleteArmed: 'Press again to delete the account for good',
     deleteNote:
-      'Removes your name and account data from the server at once. This cannot be undone; the stats in this browser stay.',
+      'Removes your name and the settings and guide progress tied to the account from the server at once. This cannot be undone; what is in this browser stays.',
     offline: 'The account server cannot be reached right now. You can play as usual.',
     loginError: {
       denied: 'Login cancelled.',

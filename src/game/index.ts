@@ -17,3 +17,4 @@ export * from './feedback';
 export * from './inference';
 export * from './account';
 export * from './accountStore';
+export * from './accountSync';

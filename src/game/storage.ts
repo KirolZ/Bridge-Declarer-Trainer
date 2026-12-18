@@ -96,4 +96,6 @@ export const STORAGE_KEYS = {
   learn: 'bridge-trainer.learn.v1',
   /** The player closed the test-site notice (M26). */
   testNotice: 'bridge-trainer.test-notice.v1',
+  /** This device is logged in to an account, and what it has not sent yet (M44). */
+  account: 'bridge-trainer.account.v1',
 } as const;

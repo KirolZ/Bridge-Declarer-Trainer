@@ -1,11 +1,12 @@
 // The account section at the bottom of the settings page (SPEC §7.6, TASKS M42): log in with Google
 // (never needed to play), who is logged in, log out, delete the account. Not shown on sites the API
-// does not accept. Asks the API only when the section opens.
+// does not accept. Asks the API when the section opens (a logged-in device has asked at start-up,
+// M44). Settings and guide progress follow the account (accountSync.ts).
 
 import { useEffect, useState } from 'react';
 import type { AccountNotice } from '../game/account';
 import type { Messages } from '../i18n';
-import { accountStore, useAccount, usePrivacyHref, useT } from './gameStore';
+import { accountStore, useAccount, useAccountSync, usePrivacyHref, useT } from './gameStore';
 
 const BUTTON =
   'rounded-lg bg-white/10 px-4 py-2 hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:outline-none disabled:opacity-60';
@@ -57,6 +58,7 @@ export function AccountSection() {
   const notice = useAccount((s) => s.notice);
   const busy = useAccount((s) => s.busy);
   const privacyHref = usePrivacyHref();
+  const sync = useAccountSync();
 
   useEffect(() => {
     void accountStore.getState().load();
@@ -111,6 +113,15 @@ export function AccountSection() {
             </strong>
           </p>
           <p className="text-sm text-white/70">{a.userNote}</p>
+          {sync === 'failed' && (
+            <p
+              role="status"
+              data-testid="account-sync-failed"
+              className="rounded-lg bg-amber-900/50 px-3 py-2 text-sm text-amber-100"
+            >
+              {a.syncFailed}
+            </p>
+          )}
           <div className="flex flex-wrap gap-2">
             <button
               type="button"

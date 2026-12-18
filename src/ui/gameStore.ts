@@ -10,6 +10,8 @@ import { loginError } from '../boot';
 import { accountApi, apiBaseFor, loginUrl, settingsAddress } from '../game/account';
 import type { AccountState } from '../game/accountStore';
 import { createAccountStore } from '../game/accountStore';
+import type { SyncStatus } from '../game/accountSync';
+import { createAccountSync } from '../game/accountSync';
 import type { PlayStoreState } from '../game/playStore';
 import { createPlayStore, handPath } from '../game/playStore';
 import type { LearnState, SettingsState, StatsState } from '../game/saved';
@@ -71,13 +73,30 @@ if (typeof window !== 'undefined') {
 
 /** The optional account (TASKS M42): only on sites the API accepts. */
 const apiBase = typeof window === 'undefined' ? null : apiBaseFor(window.location);
+const api = apiBase ? accountApi(apiBase) : null;
 export const accountStore = createAccountStore({
-  api: apiBase ? accountApi(apiBase) : null,
+  api,
   startLogin: () => {
     if (apiBase) window.location.assign(loginUrl(apiBase, settingsAddress(window.location)));
   },
   loginError,
 });
+
+/** Settings and guide progress follow the account (TASKS M44). */
+const accountSync = createAccountSync({
+  api,
+  account: accountStore,
+  settings: settingsStore,
+  learn: learnStore,
+  storage,
+});
+// A device that is logged in asks the account at once; one that never logged in waits for the
+// settings page as before (M42), so it never talks to the API unless the player goes there.
+if (api && accountSync.isLinked()) void accountStore.getState().load();
+
+export function useAccountSync(): SyncStatus {
+  return useStore(accountSync.store, (s) => s.status);
+}
 
 export function useAccount<T>(selector: (state: AccountState) => T): T {
   return useStore(accountStore, selector);

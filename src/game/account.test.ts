@@ -117,6 +117,9 @@ describe('createAccountStore', () => {
       me: vi.fn(() => Promise.resolve(USER)),
       logout: vi.fn(() => Promise.resolve()),
       deleteAccount: vi.fn(() => Promise.resolve()),
+      data: vi.fn(() => Promise.resolve({ settings: null, learn: null })),
+      putSettings: vi.fn(() => Promise.resolve()),
+      postLearn: vi.fn(() => Promise.resolve({})),
       ...overrides,
     };
   }

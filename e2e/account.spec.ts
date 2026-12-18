@@ -14,11 +14,36 @@ function collectErrors(page: Page): string[] {
   return errors;
 }
 
-type FakeApi = { loggedIn: boolean; calls: string[]; down: boolean };
+type Learn = { read: number[]; passed: string[]; welcomed: boolean; tips: string[] };
+
+type FakeApi = {
+  loggedIn: boolean;
+  calls: string[];
+  down: boolean;
+  /** The player's Trainer data on the account (M44). */
+  settings: Record<string, unknown> | null;
+  learn: Learn | null;
+  /** Saving to the account fails (the rest answers). */
+  saveFails: boolean;
+};
+
+const union = <T>(a: readonly T[], b: readonly T[]) => [...new Set([...a, ...b])];
 
 /** A bridge-api with one player, "Somchai Bridge". */
-async function fakeApi(page: Page, loggedIn = false): Promise<FakeApi> {
-  const api: FakeApi = { loggedIn, calls: [], down: false };
+async function fakeApi(
+  page: Page,
+  loggedIn = false,
+  init: Partial<FakeApi> = {},
+): Promise<FakeApi> {
+  const api: FakeApi = {
+    loggedIn,
+    calls: [],
+    down: false,
+    settings: null,
+    learn: null,
+    saveFails: false,
+    ...init,
+  };
   await page.route(`${LOCAL_API}/**`, async (route: Route) => {
     const request = route.request();
     const url = new URL(request.url());
@@ -44,6 +69,26 @@ async function fakeApi(page: Page, loggedIn = false): Promise<FakeApi> {
       case 'DELETE /me':
         api.loggedIn = false;
         return route.fulfill({ status: 204, headers });
+      case 'GET /trainer/data':
+        if (!api.loggedIn)
+          return route.fulfill({ status: 401, headers, json: { error: 'unauthorized' } });
+        return route.fulfill({ headers, json: { settings: api.settings, learn: api.learn } });
+      case 'PUT /trainer/settings':
+        if (api.saveFails) return route.abort('connectionrefused');
+        api.settings = request.postDataJSON() as Record<string, unknown>;
+        return route.fulfill({ status: 204, headers });
+      case 'POST /trainer/learn': {
+        if (api.saveFails) return route.abort('connectionrefused');
+        const sent = request.postDataJSON() as Learn;
+        const had = api.learn ?? { read: [], passed: [], welcomed: false, tips: [] };
+        api.learn = {
+          read: union(had.read, sent.read).sort((a, b) => a - b),
+          passed: union(had.passed, sent.passed),
+          welcomed: had.welcomed || sent.welcomed,
+          tips: union(had.tips, sent.tips),
+        };
+        return route.fulfill({ headers, json: { learn: api.learn } });
+      }
       default:
         return route.fulfill({ status: 404, headers, json: { error: 'not_found' } });
     }
@@ -176,4 +221,106 @@ test('the privacy policy opens from the home page and the account, in both langu
   await page.getByRole('link', { name: '← Bridge Declarer Trainer' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bridge Declarer Trainer');
   expect(errors).toEqual([]);
+});
+
+// TASKS M44: settings and guide progress follow the account.
+
+const SETTINGS_KEY = 'bridge-trainer.settings.v1';
+const ACCOUNT_KEY = 'bridge-trainer.account.v1';
+
+const saved = (page: Page, key: string) =>
+  page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? 'null') as unknown, key);
+
+const speedGroup = (page: Page, name = 'ความเร็วบอท') => page.getByRole('group', { name });
+
+test('logging in takes the account’s settings and adds up the guide progress', async ({ page }) => {
+  const errors = collectErrors(page);
+  const api = await fakeApi(page, false, {
+    settings: { language: 'en', botSpeed: 'slow', cardPlay: 'tap' },
+    learn: { read: [1], passed: [], welcomed: true, tips: [] },
+  });
+  await page.goto('/#/settings');
+  await speedGroup(page).locator('label', { hasText: 'เร็ว' }).click();
+  await account(page).getByRole('button', { name: 'เข้าสู่ระบบด้วย Google' }).click();
+
+  await page.waitForURL('**/#/settings');
+  // The account's language and speed replace this device's.
+  await expect(account(page)).toContainText(
+    'Your settings and guide progress are tied to this account',
+  );
+  await expect(speedGroup(page, 'Bot speed').getByRole('radio', { name: 'Slow' })).toBeChecked();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  expect(api.calls).not.toContain('PUT /trainer/settings');
+  // The guide counts chapter 1 as read here too.
+  expect(await saved(page, 'bridge-trainer.learn.v1')).toMatchObject({ read: [1], welcomed: true });
+  expect(await saved(page, ACCOUNT_KEY)).toMatchObject({ userId: 'u1' });
+  expect(errors).toEqual([]);
+});
+
+test('an empty account gets this device’s settings, and later changes go to it', async ({
+  page,
+}) => {
+  const errors = collectErrors(page);
+  const api = await fakeApi(page);
+  await page.goto('/#/settings');
+  await speedGroup(page).locator('label', { hasText: 'เร็ว' }).click();
+  await account(page).getByRole('button', { name: 'เข้าสู่ระบบด้วย Google' }).click();
+  await page.waitForURL('**/#/settings');
+  await expect(page.getByTestId('account-name')).toHaveText('Somchai Bridge');
+  await expect.poll(() => api.settings?.botSpeed).toBe('fast');
+
+  await speedGroup(page).locator('label', { hasText: 'ช้า' }).click();
+  await expect.poll(() => api.settings?.botSpeed).toBe('slow');
+  await expect(speedGroup(page).getByRole('radio', { name: 'ช้า' })).toBeChecked();
+  expect(errors).toEqual([]);
+});
+
+test('a logged-in device asks the account at start-up, without opening the settings', async ({
+  page,
+}) => {
+  const api = await fakeApi(page, true, { settings: { language: 'th', cardPlay: 'tap' } });
+  await page.goto('/#/settings');
+  await expect(page.getByTestId('account-name')).toHaveText('Somchai Bridge');
+
+  // Another device switched the account to English meanwhile.
+  api.settings = { language: 'en', cardPlay: 'tap' };
+  await page.goto('/#/stats');
+  await expect(page.getByRole('heading', { name: 'สถิติ' })).toBeVisible();
+  api.calls.length = 0;
+  await page.reload();
+  // The stats page, now in English: the account was read without the settings page.
+  await expect(page.getByRole('heading', { name: 'Stats' })).toBeVisible();
+  expect(api.calls).toEqual(['GET /me', 'GET /trainer/data']);
+});
+
+test('logging out keeps this device’s settings and sends nothing more', async ({ page }) => {
+  const api = await fakeApi(page, true, { settings: { language: 'th', botSpeed: 'fast' } });
+  await page.goto('/#/settings');
+  await expect(speedGroup(page).getByRole('radio', { name: 'เร็ว' })).toBeChecked();
+  await account(page).getByRole('button', { name: 'ออกจากระบบ' }).click();
+  await expect(account(page)).toHaveAttribute('data-status', 'guest');
+  expect(await saved(page, ACCOUNT_KEY)).toBeNull();
+  await expect(speedGroup(page).getByRole('radio', { name: 'เร็ว' })).toBeChecked();
+
+  api.calls.length = 0;
+  await speedGroup(page).locator('label', { hasText: 'ช้า' }).click();
+  await page.waitForTimeout(1000);
+  expect(api.calls).toEqual([]);
+  expect(api.settings).toMatchObject({ botSpeed: 'fast' });
+});
+
+test('a change that cannot reach the account is kept and said so', async ({ page }) => {
+  const api = await fakeApi(page, true, { settings: { language: 'th' } });
+  await page.goto('/#/settings');
+  await expect(page.getByTestId('account-name')).toHaveText('Somchai Bridge');
+  api.saveFails = true;
+  await speedGroup(page).locator('label', { hasText: 'เร็ว' }).click();
+  await expect(page.getByTestId('account-sync-failed')).toContainText('บันทึกขึ้นบัญชีไม่สำเร็จ');
+  expect(await saved(page, SETTINGS_KEY)).toMatchObject({ botSpeed: 'fast' });
+  expect(await saved(page, ACCOUNT_KEY)).toMatchObject({ pending: { settings: true } });
+
+  api.saveFails = false;
+  await speedGroup(page).locator('label', { hasText: 'ช้า' }).click();
+  await expect(page.getByTestId('account-sync-failed')).toBeHidden();
+  expect(api.settings).toMatchObject({ botSpeed: 'slow' });
 });

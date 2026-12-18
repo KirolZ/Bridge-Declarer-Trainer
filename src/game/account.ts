@@ -1,6 +1,7 @@
 // The optional player account on bridge-api (SPEC §7.6, TASKS M42). Logging in is never needed to
-// play: it is for the leaderboard to come. The app talks to the API only where the API accepts this
-// site (its CORS allowlist), and only once the settings page is opened.
+// play: settings and guide progress follow it (M44, accountSync.ts), and the leaderboard will use it.
+// The app talks to the API only where the API accepts this site (its CORS allowlist), and only once
+// the settings page is opened or on a device that is logged in.
 //
 // No imports: vite.config.ts reads the API addresses from here for the CSP.
 
@@ -85,12 +86,37 @@ export type AccountApi = {
   logout(): Promise<void>;
   /** `DELETE /me`. Throws on failure; an already-gone session counts as done. */
   deleteAccount(): Promise<void>;
+  /**
+   * `GET /trainer/data` (M44): the account's settings and guide progress as stored, `null` when never
+   * sent (the caller checks them like local storage). Throws on failure.
+   */
+  data(): Promise<TrainerData>;
+  /** `PUT /trainer/settings`: the account's settings become these. Throws on failure. */
+  putSettings(settings: object): Promise<void>;
+  /** `POST /trainer/learn`: merged with the account's progress; gives the result. Throws on failure. */
+  postLearn(progress: object): Promise<unknown>;
 };
+
+/** The Trainer's data on the account (bridge-api SPEC §5.1), unchecked. */
+export type TrainerData = { readonly settings: unknown; readonly learn: unknown };
+
+function field(body: unknown, key: string): unknown {
+  if (typeof body !== 'object' || body === null || !(key in body))
+    throw new Error(`no "${key}" in the answer`);
+  return (body as Record<string, unknown>)[key];
+}
 
 /** The API over `fetch`, sending the session cookie (`credentials: 'include'`). */
 export function accountApi(base: string, fetcher: typeof fetch = fetch): AccountApi {
-  const call = (path: string, method: string) =>
-    fetcher(`${base}${path}`, { method, credentials: 'include', cache: 'no-store' });
+  const call = (path: string, method: string, body?: object) =>
+    fetcher(`${base}${path}`, {
+      method,
+      credentials: 'include',
+      cache: 'no-store',
+      ...(body === undefined
+        ? {}
+        : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+    });
   return {
     async me() {
       const res = await call('/me', 'GET');
@@ -111,6 +137,21 @@ export function accountApi(base: string, fetcher: typeof fetch = fetch): Account
     async deleteAccount() {
       const res = await call('/me', 'DELETE');
       if (!res.ok && res.status !== 401) throw new Error(`DELETE /me: ${res.status}`);
+    },
+    async data() {
+      const res = await call('/trainer/data', 'GET');
+      if (!res.ok) throw new Error(`GET /trainer/data: ${res.status}`);
+      const body: unknown = await res.json();
+      return { settings: field(body, 'settings'), learn: field(body, 'learn') };
+    },
+    async putSettings(settings) {
+      const res = await call('/trainer/settings', 'PUT', settings);
+      if (!res.ok) throw new Error(`PUT /trainer/settings: ${res.status}`);
+    },
+    async postLearn(progress) {
+      const res = await call('/trainer/learn', 'POST', progress);
+      if (!res.ok) throw new Error(`POST /trainer/learn: ${res.status}`);
+      return field(await res.json(), 'learn');
     },
   };
 }

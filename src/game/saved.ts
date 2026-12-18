@@ -4,6 +4,7 @@
 import { createStore } from 'zustand/vanilla';
 import type { LearnProgress } from '../learn/progress';
 import {
+  mergeProgress,
   parseProgress,
   withPassed,
   withRead,
@@ -81,6 +82,8 @@ export type LearnState = {
   markWelcomed(): void;
   /** A beginner-mode tip was dismissed for good. */
   dismissTip(id: string): void;
+  /** Adds progress made elsewhere (the account, M44). */
+  merge(other: LearnProgress): void;
   reload(): void;
 };
 
@@ -101,6 +104,7 @@ export function createLearnStore(storage: SafeStorage) {
       markPassed: (id) => save((p) => withPassed(p, id)),
       markWelcomed: () => save(withWelcomed),
       dismissTip: (id) => save((p) => withTipDismissed(p, id)),
+      merge: (other) => save((p) => mergeProgress(p, other)),
       reload() {
         set({ progress: load() });
       },

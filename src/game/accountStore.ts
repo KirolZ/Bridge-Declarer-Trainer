@@ -1,6 +1,6 @@
 // State of the account section on the settings page (SPEC §7.6, TASKS M42). Nothing is asked of the
-// API until the section opens (`load`); the game never waits for it, and a dead API only shows a
-// line with "retry".
+// API until the section opens or, on a logged-in device, the app starts (`load`, M44); the game
+// never waits for it, and a dead API only shows a line with "retry".
 
 import { createStore } from 'zustand/vanilla';
 import type { AccountApi, AccountNotice, AccountStatus, AccountUser, LoginError } from './account';
@@ -70,3 +70,5 @@ export function createAccountStore({ api, startLogin, loginError = null }: Accou
     },
   }));
 }
+
+export type AccountStore = ReturnType<typeof createAccountStore>;

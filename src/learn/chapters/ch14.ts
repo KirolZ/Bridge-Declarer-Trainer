@@ -184,8 +184,8 @@ export const CH14: Chapter<Bilingual> = {
     {
       kind: 'p',
       text: {
-        th: 'ไม่ต้องเข้าสู่ระบบก็เล่นได้ทุกอย่าง ถ้าอยากมีบัญชีไว้สำหรับตารางอันดับที่กำลังจะมา ไปที่ส่วน**บัญชี**ท้ายหน้าตั้งค่า แล้วกด**เข้าสู่ระบบด้วย Google** ในส่วนเดียวกันมีปุ่ม**ออกจากระบบ** ปุ่ม**ลบบัญชี** (กดสองครั้ง) และลิงก์นโยบายความเป็นส่วนตัว สถิติและตั้งค่ายังเก็บในเบราว์เซอร์นี้เหมือนเดิม',
-        en: 'You can play everything without logging in. For an account for the leaderboard that is coming, go to **Account** at the bottom of Settings and press **Log in with Google**. The same part has **Log out**, **Delete account** (press twice) and the privacy policy. Stats and settings stay in this browser as before.',
+        th: 'ไม่ต้องเข้าสู่ระบบก็เล่นได้ทุกอย่าง ถ้าอยากให้การตั้งค่าตามไปเครื่องอื่น (และสำหรับตารางอันดับที่กำลังจะมา) ไปที่ส่วน**บัญชี**ท้ายหน้าตั้งค่า แล้วกด**เข้าสู่ระบบด้วย Google** ในส่วนเดียวกันมีปุ่ม**ออกจากระบบ** ปุ่ม**ลบบัญชี** (กดสองครั้ง) และลิงก์นโยบายความเป็นส่วนตัว เข้าสู่ระบบแล้วการตั้งค่าและความคืบหน้าคู่มือผูกกับบัญชี: เข้าสู่ระบบที่เครื่องไหนก็ได้ค่าของบัญชี (ใช้แทนค่าในเครื่องนั้น) ส่วนบทที่อ่านและแบบฝึกที่ผ่านรวมจากทุกเครื่อง ออกจากระบบแล้วค่าในเครื่องคงเดิม สถิติยังเก็บในเบราว์เซอร์นี้เท่านั้น',
+        en: "You can play everything without logging in. To have your settings follow you to other devices (and for the leaderboard that is coming), go to **Account** at the bottom of Settings and press **Log in with Google**. The same part has **Log out**, **Delete account** (press twice) and the privacy policy. Logged in, your settings and guide progress are tied to the account: on any device you log in on you get the account's settings (in place of that device's), and chapters read and exercises passed add up from every device. Logging out keeps what is on the device. Stats stay in this browser only.",
       },
     },
     { kind: 'h', text: { th: 'แจ้งปัญหา / ข้อเสนอแนะ', en: 'Report a bug / feedback' } },
