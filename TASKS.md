@@ -1312,3 +1312,6 @@ e2e 26.2 ผ่านทั้ง desktop + มือถือ, check ทั้�
 > ลิงก์ในแอปคง `privacy.html` ไว้เพราะ nginx ของ Docker ไม่ตัด `.html` — **URL ที่ใส่ใน Google ใช้ `https://bridge-trainer.1cu.dev/privacy`**
 >
 > **ส่งต่อ:** ผู้ใช้ลอง login / ออกจากระบบ / ลบบัญชีที่เว็บจริง แล้วกด Publish app ที่ Google Auth Platform
+>
+> **สถานะ (2026-12-18, Google):** ผู้ใช้กด Publish app ที่ Google Auth Platform (home page `/`, privacy policy `/privacy`) แล้ว login ที่
+> `bridge-trainer.1cu.dev` ด้วยบัญชีที่ไม่ใช่ test user ผ่าน — บัญชีเปิดให้ผู้เล่นทุกคนแล้ว
