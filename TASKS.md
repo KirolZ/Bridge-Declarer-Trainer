@@ -1370,3 +1370,7 @@ e2e 26.2 ผ่านทั้ง desktop + มือถือ, check ทั้�
 >
 > **ส่งต่อ:** ต้อง deploy bridge-api M5 (+ `wrangler d1 migrations apply bridge-api --remote`) **ก่อน** Trainer M44 ขึ้นเว็บจริง —
 > ถ้า Trainer ขึ้นก่อน `/trainer/data` จะ 404 → ผู้เล่นที่ login เห็น "บันทึกขึ้นบัญชีไม่สำเร็จ" (เล่นได้ตามปกติ ค่าอยู่ในเครื่อง); ยังไม่ได้ลองกับ bridge-api จริงในเครื่องด้วย login Google จริง
+>
+> **สถานะ (2026-12-18, deploy):** ผู้ใช้สั่ง "merge เเล้ว deploy" — deploy bridge-api M5 + migration ก่อน (ตรวจของจริงผ่าน) แล้ว merge `feature/account-sync`
+> เข้า `main` + push (`998cb76`), Pages deploy ภายใน ~1 นาที (bundle ใหม่มี `/trainer/data`, `/privacy` มีข้อความเรื่องตั้งค่า + ความคืบหน้าคู่มือ);
+> e2e `smoke` + `acceptance` กับ `E2E_BASE_URL=https://bridge-trainer.1cu.dev` 14 ข้อผ่าน (ข้าม 2) — การซิงก์กับบัญชี Google จริงให้ผู้ใช้ลองในเบราว์เซอร์
