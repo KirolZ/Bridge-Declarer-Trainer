@@ -538,7 +538,7 @@ ddTable(deal: Deal): Record<Strain, number>;
 - security headers แบบ Blackjack: CSP ต้องอนุญาต `worker-src 'self'` (และ `blob:` ถ้า Vite สร้าง worker เป็น blob)
   — `docker/security-headers.conf` เป็นต้นฉบับ (nginx ใช้ตรง ๆ: `connect-src 'self'` ไม่มี API) `vite.config.ts` เติม `connect-src` ให้ที่อื่น (M42):
   Cloudflare `_headers` + `https://cloudflareinsights.com https://bridge-api.1cu.dev`, `vite preview` (รวม e2e) + `http://localhost:8787`
-- **หน้านโยบายความเป็นส่วนตัว** (M42): `public/privacy.html` + `privacy.css` — ไฟล์ static (ไม่ต้องรัน JS ให้ Google ตรวจตอน Publish app ได้) ไทยก่อน อังกฤษที่ `#en`
+- **หน้านโยบายความเป็นส่วนตัว** (M42): `public/privacy.html` + `privacy.css` (Cloudflare Pages ตัด `.html`: `/privacy.html` → 308 → `/privacy` — URL ที่ให้ Google คือ `https://bridge-trainer.1cu.dev/privacy`; ลิงก์ในแอปคง `privacy.html` เพราะ nginx ไม่ตัด) — ไฟล์ static (ไม่ต้องรัน JS ให้ Google ตรวจตอน Publish app ได้) ไทยก่อน อังกฤษที่ `#en`
   ลิงก์จากท้ายหน้าแรกและส่วนบัญชี (เปิดแท็บใหม่ ตามภาษาที่ตั้งไว้) — เนื้อหา: ผู้ดูแล 1Cu + อีเมลติดต่อ, ข้อมูลที่เก็บ (รหัสบัญชี Google, ชื่อ, ลิงก์รูป, เวลา — ไม่มีอีเมล),
   cookie, ผู้ให้บริการ (Cloudflare รวม Web Analytics, Google), ระยะเวลาเก็บ, สิทธิ์ตาม PDPA (ลบเองด้วยปุ่มลบบัญชี), Google API Limited Use — เก็บข้อมูลเพิ่มต้องแก้หน้านี้ก่อน
 

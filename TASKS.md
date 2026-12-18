@@ -1305,3 +1305,10 @@ e2e 26.2 ผ่านทั้ง desktop + มือถือ, check ทั้�
 > **ส่งต่อ:** deploy bridge-api M4 ก่อน Trainer (ปุ่มลบบัญชีใช้ `DELETE /me`; Trainer ยังรับ 401 เดิมของ `/me` ได้) · หลัง deploy ทั้งสอง
 > ตรวจ login / ออกจากระบบ / ลบบัญชีที่ `bridge-trainer.1cu.dev` แล้วกด Publish app ที่ Google Auth Platform (privacy policy URL
 > `https://bridge-trainer.1cu.dev/privacy.html`, home page `https://bridge-trainer.1cu.dev/`) · ยังไม่ซิงก์ / รวมสถิติขึ้นบัญชี (bridge-api M5 ยังไม่ยืนยัน)
+>
+> **สถานะ (2026-12-18, ต่อ):** ผู้ใช้สั่ง "merge แล้ว deploy ได้เลย" — bridge-api M4 deploy ก่อน แล้ว merge `feature/login` เข้า `main` + push (`e5ddbbd`)
+> Cloudflare Pages deploy แล้ว ตรวจเว็บจริง: `_headers` `connect-src` มี `https://bridge-api.1cu.dev`, bundle ใหม่มีโค้ดบัญชี, smoke + acceptance e2e กับ
+> `E2E_BASE_URL=https://bridge-trainer.1cu.dev` 14 ข้อผ่าน (ข้าม 2) · **Pages ตัด `.html`:** `/privacy.html` → 308 → `/privacy` (เนื้อหา + header ครบ, `#en` ตามไปเอง)
+> ลิงก์ในแอปคง `privacy.html` ไว้เพราะ nginx ของ Docker ไม่ตัด `.html` — **URL ที่ใส่ใน Google ใช้ `https://bridge-trainer.1cu.dev/privacy`**
+>
+> **ส่งต่อ:** ผู้ใช้ลอง login / ออกจากระบบ / ลบบัญชีที่เว็บจริง แล้วกด Publish app ที่ Google Auth Platform
