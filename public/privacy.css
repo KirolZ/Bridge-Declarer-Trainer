@@ -1,0 +1,60 @@
+/* The privacy page (public/privacy.html, TASKS M42): plain and readable, the app's felt colours. */
+:root {
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #0a3622;
+  color: #f3f4f6;
+  font:
+    16px/1.65 system-ui,
+    -apple-system,
+    'Segoe UI',
+    'Noto Sans Thai',
+    sans-serif;
+}
+main {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 4rem;
+  overflow-wrap: anywhere;
+}
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  justify-content: space-between;
+}
+a {
+  color: #fcd34d;
+}
+h1 {
+  font-size: 1.6rem;
+  line-height: 1.3;
+  margin: 1.5rem 0 0.25rem;
+}
+h2 {
+  font-size: 1.15rem;
+  margin: 1.75rem 0 0.5rem;
+  color: #fde68a;
+}
+.updated {
+  color: rgb(255 255 255 / 0.65);
+  margin: 0;
+}
+section + section {
+  margin-top: 3rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgb(255 255 255 / 0.2);
+}
+code {
+  background: rgb(0 0 0 / 0.3);
+  padding: 0 0.25em;
+  border-radius: 0.25em;
+}
+li + li {
+  margin-top: 0.35rem;
+}

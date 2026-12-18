@@ -1272,3 +1272,36 @@ e2e 26.2 ผ่านทั้ง desktop + มือถือ, check ทั้�
 > อังกฤษตัดเป็น "Start with the guide / + beginner mode" (กว้าง 288 px ไม่พอบรรทัดเดียว) ไม่มี scroll แนวนอน — ดูภาพ 1280 / 640 / 360 px ทั้งสองภาษาแล้ว
 > test: e2e `language.spec.ts` คำอธิบายบรรทัดเดียวที่ 1280 px ทั้งไทย / อังกฤษ — `pnpm test` 891 ข้อ, `pnpm test:e2e` 172 ข้อผ่าน (ข้าม 2 = test ของโดเมนจริง),
 > lint / typecheck / format ผ่าน; SPEC §8 / บท 14 ไม่ได้พูดถึงความกว้างปุ่ม ไม่ต้องแก้
+
+## M42 — บัญชี: login ด้วย Google (ไม่บังคับ) + หน้านโยบายความเป็นส่วนตัว
+
+> ที่มา (2026-12-18): ผู้ใช้สั่ง "เริ่มทำปุ่ม login ใน Trainer" — ขั้น 3 ของแผน backend (`plans/backend/BACKEND_PLAN.md`) คู่กับ bridge-api M2–M4
+> ผู้ใช้เลือก: ปุ่มอยู่ใน**หน้าตั้งค่า** (ส่วน "บัญชี" — ย้ายมาหน้าแรกตอนมีตารางอันดับ), **ปุ่มลบบัญชีในเว็บ** (bridge-api M4 `DELETE /me`),
+> ผู้ดูแลข้อมูลในนโยบาย = **1Cu** + อีเมลติดต่อเดิม · ยังไม่ซิงก์ / รวมสถิติขึ้นบัญชี (bridge-api M5 ยังไม่ยืนยัน) · branch `feature/login`
+
+- [x] **42.1** ที่อยู่ API ตาม host: `bridge-trainer.1cu.dev` → `https://bridge-api.1cu.dev`, `localhost` / `127.0.0.1` พอร์ต 5173 / 4173 → `http://localhost:8787`
+      (origin ที่ API อนุญาต) host อื่น (Docker, preview ของ `pages.dev`) ไม่มีส่วนบัญชีและไม่เรียก API เลย
+- [x] **42.2** CSP: `connect-src` เพิ่มเฉพาะที่อยู่ API ของแต่ละที่ — Cloudflare `_headers` `https://bridge-api.1cu.dev`, `vite preview` `http://localhost:8787`, Docker (nginx) คงเดิม
+- [x] **42.3** ส่วน "บัญชี" ท้ายหน้าตั้งค่า: เรียก `GET /me` เมื่อเปิดหน้า (ไม่เรียกตอนเปิดแอป) — ยังไม่ login: ปุ่ม "เข้าสู่ระบบด้วย Google" + บอกว่าไม่บังคับ / ใช้ทำอะไร;
+      login แล้ว: ชื่อ + "ออกจากระบบ" + "ลบบัญชี" (กดสองครั้งแบบล้างสถิติ); ติดต่อ API ไม่ได้: บอก + ลองใหม่ (เกมเล่นได้ตามปกติ); ลิงก์นโยบายความเป็นส่วนตัว
+- [x] **42.4** login: เปลี่ยนหน้าไป `/auth/google?return=<หน้าตั้งค่า>`; กลับมาพร้อม `?login_error=` → แสดงข้อความตาม code แล้วลบออกจากแถบที่อยู่
+- [x] **42.5** หน้านโยบายความเป็นส่วนตัว `privacy.html` (ไฟล์ static ไทย + อังกฤษ เปิดได้โดยไม่ต้องรัน JS — ให้ Google ตรวจได้) + ลิงก์จากหน้าแรกและส่วนบัญชี
+- [x] **42.6** test: unit (ที่อยู่ API ตาม host, อ่าน / ลบ `login_error`, store บัญชีกับ API ปลอม), e2e (API ปลอมที่ `localhost:8787`: ยังไม่ login → login แล้วเห็นชื่อ →
+      ออกจากระบบ / ลบบัญชี, `login_error`, API ล่มแล้วหน้าตั้งค่ายังใช้ได้, หน้านโยบายเปิดได้ทั้งสองภาษา, ไม่มี error ใน console รวม CSP) ทั้ง desktop + มือถือ
+- [x] **42.7** เอกสาร: SPEC §1 (ไม่ได้ "ไม่มี backend" แล้ว), §7.6, §8, §9 (CSP), บท 14 ของคู่มือ, README
+
+**เสร็จเมื่อ:** check ทั้งหมดผ่าน, e2e บัญชีผ่านทั้ง desktop + มือถือ, ภาพหน้าตั้งค่า (ทุกสถานะ) และหน้านโยบายที่ 360 px ไม่มี scroll แนวนอน,
+`pnpm dev` + `bridge-api` ในเครื่อง login Google จริง → เห็นชื่อ → ออกจากระบบ (ผู้ใช้ลองในเบราว์เซอร์) — deploy เมื่อผู้ใช้สั่ง
+
+> **สถานะ (2026-12-18):** M42 เสร็จ (ยังไม่ merge / deploy) — ส่วน "บัญชี" ท้ายหน้าตั้งค่า (`src/ui/AccountSection.tsx`), ที่อยู่ API ตาม host + เรียก API
+> (`src/game/account.ts`), store (`src/game/accountStore.ts`), เอา `?login_error=` ออกใน `src/boot.ts`, CSP ใน `vite.config.ts`, หน้านโยบาย `public/privacy.html` + `privacy.css`
+> ลิงก์จากท้ายหน้าแรก, ข้อความไทย / อังกฤษ, บท 14 หัวข้อ "บัญชี" — ดู DECISIONS M42
+> ระหว่างทำ e2e เจอ error 401 ใน console ทุกครั้งที่คนไม่ login เปิดหน้าตั้งค่า → แก้ที่ bridge-api M4.4 (`GET /me` ตอบ `{ user: null }`)
+> test: `src/game/account.test.ts` 15 ข้อ, `e2e/account.spec.ts` 7 ข้อ × desktop / มือถือ, `e2e/fixtures.ts` ตอบ API ปลอมให้ทุก spec,
+> `content.test.ts` เพิ่ม "google" ในคำที่ไม่ใช่ศัพท์ bridge — `pnpm test` 906 ข้อ, `pnpm test:e2e` 186 ข้อผ่าน (ข้าม 2 = test ของโดเมนจริง),
+> lint / typecheck / format ผ่าน; ภาพส่วนบัญชีทุกสถานะ (ไทย / อังกฤษ) + หน้านโยบาย + หน้าแรก ที่ 360 / 1280 px ไม่มี scroll แนวนอน;
+> `dist/_headers` `connect-src` มี `https://bridge-api.1cu.dev`; **ผู้ใช้ login Google จริงผ่าน `pnpm dev` + bridge-api ในเครื่อง เห็นชื่อ และออกจากระบบได้**
+>
+> **ส่งต่อ:** deploy bridge-api M4 ก่อน Trainer (ปุ่มลบบัญชีใช้ `DELETE /me`; Trainer ยังรับ 401 เดิมของ `/me` ได้) · หลัง deploy ทั้งสอง
+> ตรวจ login / ออกจากระบบ / ลบบัญชีที่ `bridge-trainer.1cu.dev` แล้วกด Publish app ที่ Google Auth Platform (privacy policy URL
+> `https://bridge-trainer.1cu.dev/privacy.html`, home page `https://bridge-trainer.1cu.dev/`) · ยังไม่ซิงก์ / รวมสถิติขึ้นบัญชี (bridge-api M5 ยังไม่ยืนยัน)

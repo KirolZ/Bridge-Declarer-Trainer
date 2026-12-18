@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
+import { LOCAL_API, PRODUCTION_API } from './src/game/account';
 
 /**
  * The security headers nginx sends in production (`add_header Name "value" always;`), so that
@@ -38,6 +39,23 @@ const CLOUDFLARE_ANALYTICS: Record<string, string> = {
   'connect-src': 'https://cloudflareinsights.com',
 };
 
+/**
+ * The account API (TASKS M42): the real one on Cloudflare, the one on this machine for
+ * `vite preview` (and e2e). The Docker CSP has neither: no account there (`apiBaseFor`).
+ */
+const CLOUDFLARE_SOURCES: Record<string, string> = {
+  ...CLOUDFLARE_ANALYTICS,
+  'connect-src': `${CLOUDFLARE_ANALYTICS['connect-src']} ${PRODUCTION_API}`,
+};
+const PREVIEW_SOURCES: Record<string, string> = { 'connect-src': LOCAL_API };
+
+function previewHeaders(): Record<string, string> {
+  const headers = securityHeaders();
+  const csp = headers['Content-Security-Policy'];
+  if (csp) headers['Content-Security-Policy'] = withSources(csp, PREVIEW_SOURCES);
+  return headers;
+}
+
 function withSources(csp: string, extra: Record<string, string>): string {
   return csp
     .split(';')
@@ -51,7 +69,7 @@ function withSources(csp: string, extra: Record<string, string>): string {
 
 /**
  * Cloudflare Pages reads `_headers` from the output folder, so it sends the same headers as nginx
- * (plus the Web Analytics hosts in the CSP).
+ * (plus the Web Analytics hosts and the account API in the CSP).
  * No `Cache-Control` on `/*`: Pages joins headers from every matching rule, which would break the
  * `/assets/*` one, and its default for HTML already revalidates.
  */
@@ -63,7 +81,7 @@ function cloudflareHeaders(): Plugin {
       const headers = securityHeaders();
       const csp = headers['Content-Security-Policy'];
       if (!csp) throw new Error('docker/security-headers.conf has no Content-Security-Policy');
-      headers['Content-Security-Policy'] = withSources(csp, CLOUDFLARE_ANALYTICS);
+      headers['Content-Security-Policy'] = withSources(csp, CLOUDFLARE_SOURCES);
       const lines = Object.entries(headers).map(([name, value]) => `  ${name}: ${value}`);
       this.emitFile({
         type: 'asset',
@@ -88,5 +106,5 @@ export default defineConfig({
   plugins: [react(), tailwindcss(), ddsLicense(), cloudflareHeaders()],
   worker: { format: 'es' },
   server: { port: 5173 },
-  preview: { port: 4173, headers: securityHeaders() },
+  preview: { port: 4173, headers: previewHeaders() },
 });

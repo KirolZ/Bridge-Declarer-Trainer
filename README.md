@@ -1,7 +1,7 @@
 # Bridge Declarer Trainer
 
 เว็บฝึกเดินไพ่ฝั่ง declarer ใน Contract Bridge แบบเล่นคนเดียว บอทฝั่งป้องกันเล่นแบบ double-dummy
-ทุกอย่างรันในเบราว์เซอร์ (solver รันใน Web Worker) ไม่มี backend
+ทุกอย่างรันในเบราว์เซอร์ (solver รันใน Web Worker) — login ด้วย Google แบบไม่บังคับผ่าน [`bridge-api`](../bridge-api) (M42)
 
 > สเปกเต็มอยู่ที่ [`SPEC.md`](SPEC.md) · ลำดับงานที่ [`TASKS.md`](TASKS.md) · การตัดสินใจที่ [`DECISIONS.md`](DECISIONS.md)
 

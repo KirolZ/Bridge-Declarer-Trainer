@@ -6,6 +6,10 @@
 import { useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useStore } from 'zustand';
+import { loginError } from '../boot';
+import { accountApi, apiBaseFor, loginUrl, settingsAddress } from '../game/account';
+import type { AccountState } from '../game/accountStore';
+import { createAccountStore } from '../game/accountStore';
 import type { PlayStoreState } from '../game/playStore';
 import { createPlayStore, handPath } from '../game/playStore';
 import type { LearnState, SettingsState, StatsState } from '../game/saved';
@@ -65,6 +69,20 @@ if (typeof window !== 'undefined') {
   });
 }
 
+/** The optional account (TASKS M42): only on sites the API accepts. */
+const apiBase = typeof window === 'undefined' ? null : apiBaseFor(window.location);
+export const accountStore = createAccountStore({
+  api: apiBase ? accountApi(apiBase) : null,
+  startLogin: () => {
+    if (apiBase) window.location.assign(loginUrl(apiBase, settingsAddress(window.location)));
+  },
+  loginError,
+});
+
+export function useAccount<T>(selector: (state: AccountState) => T): T {
+  return useStore(accountStore, selector);
+}
+
 export function useGame<T>(selector: (state: PlayStoreState) => T): T {
   return useStore(gameStore, selector);
 }
@@ -93,6 +111,11 @@ export function useLanguage(): Settings['language'] {
 /** The screens' text in the language of the settings (SPEC §7.6). */
 export function useT(): Messages {
   return MESSAGES[useLanguage()];
+}
+
+/** The static privacy page (public/privacy.html, TASKS M42), at the part in the screen's language. */
+export function usePrivacyHref(): string {
+  return useLanguage() === 'en' ? 'privacy.html#en' : 'privacy.html';
 }
 
 /** Suit order for the hands on show (a setting). */

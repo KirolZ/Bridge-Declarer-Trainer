@@ -1,7 +1,7 @@
 import { test as base } from '@playwright/test';
 
 export { expect } from '@playwright/test';
-export type { Page } from '@playwright/test';
+export type { Page, Route } from '@playwright/test';
 
 // The card-play setting defaults to "pick, then confirm" (TASKS M24), but most specs are about
 // something else and play a card with a single click. They start as a player who chose "tap to
@@ -13,9 +13,31 @@ export type { Page } from '@playwright/test';
 
 const SETTINGS_KEY = 'bridge-trainer.settings.v1';
 
+/** The account API of `vite preview` (TASKS M42). Never really running in e2e: always faked. */
+export const LOCAL_API = 'http://localhost:8787';
+
+/** CORS headers the real API sends to an allowed site, so the page may read the fake's answers. */
+export function corsHeaders(origin: string | undefined): Record<string, string> {
+  return {
+    'Access-Control-Allow-Origin': origin ?? '',
+    'Access-Control-Allow-Credentials': 'true',
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    Vary: 'Origin',
+  };
+}
+
 export const test = base.extend<{ cardPlay: 'tap' | 'confirm' | null }>({
   cardPlay: ['tap', { option: true }],
   page: async ({ page, cardPlay }, use) => {
+    // The settings page asks the account API who is logged in: by default nobody. Specs about the
+    // account route the API themselves (a later route wins).
+    await page.route(`${LOCAL_API}/**`, (route) =>
+      route.fulfill({
+        headers: corsHeaders(route.request().headers()['origin']),
+        json: { user: null },
+      }),
+    );
     if (cardPlay) {
       await page.addInitScript(
         ([key, value]) => {

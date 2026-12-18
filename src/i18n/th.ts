@@ -5,6 +5,7 @@
 
 import type { Card, IllegalReason, Seat, Suit, SuitOrder, Vulnerability } from '../engine';
 import { SUIT_INFO, rankLabel } from '../engine';
+import type { LoginError } from '../game/account';
 import type { StoreMessage } from '../game/playStore';
 import type { BotSpeed, CardPlay, ContractType, Difficulty } from '../game/settings';
 import type { Forcing, MeaningName } from '../bidding';
@@ -40,6 +41,7 @@ export const th = {
     notSaved: (what: string) =>
       `เบราว์เซอร์นี้ไม่ให้บันทึกข้อมูล — ${what}ใช้ได้ตามปกติ แต่จะหายเมื่อปิดหรือรีเฟรชหน้า`,
     notFound: 'ไม่พบหน้านี้',
+    privacy: 'นโยบายความเป็นส่วนตัว',
     badHandLink: 'ลิงก์มือไพ่ไม่ถูกต้อง',
   },
 
@@ -181,6 +183,31 @@ export const th = {
     studyNote: 'เปิดไพ่ทุกมือระหว่างเล่น — มือที่เปิดโหมดนี้ตอนไหนก็ตามไม่นับสถิติ',
     saved: 'บันทึกให้อัตโนมัติทุกครั้งที่เปลี่ยน',
     notSaved: 'เปลี่ยนแล้วมีผลทันที',
+  },
+
+  /** The account section of the settings page (TASKS M42). */
+  account: {
+    title: 'บัญชี',
+    loading: 'กำลังโหลด…',
+    guestNote:
+      'ไม่ต้องเข้าสู่ระบบก็เล่นได้ทุกอย่าง — บัญชีมีไว้สำหรับตารางอันดับที่กำลังจะมา ใช้แค่ชื่อในบัญชี Google ของคุณ ไม่ขออีเมล',
+    login: 'เข้าสู่ระบบด้วย Google',
+    loggedInAs: 'เข้าสู่ระบบเป็น',
+    userNote: 'สถิติ ตั้งค่า และความคืบหน้าคู่มือยังเก็บในเบราว์เซอร์นี้ ไม่ได้ผูกกับบัญชี',
+    logout: 'ออกจากระบบ',
+    deleteAccount: 'ลบบัญชี',
+    deleteArmed: 'กดอีกครั้งเพื่อลบบัญชีถาวร',
+    deleteNote:
+      'ลบชื่อและข้อมูลบัญชีของคุณออกจากเซิร์ฟเวอร์ทันที กู้คืนไม่ได้ — สถิติในเบราว์เซอร์นี้ไม่หาย',
+    offline: 'ติดต่อเซิร์ฟเวอร์บัญชีไม่ได้ตอนนี้ — เล่นได้ตามปกติ',
+    loginError: {
+      denied: 'ยกเลิกการเข้าสู่ระบบแล้ว',
+      bad_state: 'เข้าสู่ระบบไม่สำเร็จ (ใช้เวลานานเกินไปหรือเริ่มจากหน้าอื่น) ลองใหม่อีกครั้ง',
+      failed: 'เข้าสู่ระบบไม่สำเร็จ ลองใหม่อีกครั้ง',
+    } as Readonly<Record<LoginError, string>>,
+    loggedOut: 'ออกจากระบบแล้ว',
+    deleted: 'ลบบัญชีแล้ว',
+    actionFailed: 'ทำไม่สำเร็จ ติดต่อเซิร์ฟเวอร์ไม่ได้ ลองใหม่อีกครั้ง',
   },
 
   stats: {

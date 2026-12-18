@@ -21,6 +21,7 @@ import {
   VULNERABILITIES,
 } from '../../game/settings';
 import { LANGUAGE_NAME } from '../../i18n';
+import { AccountSection } from '../AccountSection';
 import { updateSettings, useSettings, useT } from '../gameStore';
 import { NotSavedNotice, PageHeader } from './PageHeader';
 
@@ -202,6 +203,8 @@ export function SettingsPage() {
       </Section>
 
       <p className="text-center text-sm text-white/60">{persistent ? w.saved : w.notSaved}</p>
+
+      <AccountSection />
     </main>
   );
 }

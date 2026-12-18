@@ -37,6 +37,7 @@ export const en: Messages = {
     notSaved: (what) =>
       `This browser does not allow saving — everything works, but your ${what} will be lost when you close or reload the page`,
     notFound: 'Page not found',
+    privacy: 'Privacy policy',
     badHandLink: 'This hand link is not valid',
   },
 
@@ -172,6 +173,31 @@ export const en: Messages = {
       'Shows every hand while you play — a hand where this was on at any point does not count for the stats',
     saved: 'Changes are saved automatically',
     notSaved: 'Changes apply at once',
+  },
+
+  account: {
+    title: 'Account',
+    loading: 'Loading…',
+    guestNote:
+      'You can play everything without logging in. An account is for the leaderboard that is coming; it uses only the name on your Google account, not your email.',
+    login: 'Log in with Google',
+    loggedInAs: 'Logged in as',
+    userNote:
+      'Stats, settings and guide progress stay in this browser; they are not tied to the account.',
+    logout: 'Log out',
+    deleteAccount: 'Delete account',
+    deleteArmed: 'Press again to delete the account for good',
+    deleteNote:
+      'Removes your name and account data from the server at once. This cannot be undone; the stats in this browser stay.',
+    offline: 'The account server cannot be reached right now. You can play as usual.',
+    loginError: {
+      denied: 'Login cancelled.',
+      bad_state: 'Login failed (it took too long or started from another page). Please try again.',
+      failed: 'Login failed. Please try again.',
+    },
+    loggedOut: 'Logged out.',
+    deleted: 'Account deleted.',
+    actionFailed: 'That did not work: the server cannot be reached. Please try again.',
   },
 
   stats: {

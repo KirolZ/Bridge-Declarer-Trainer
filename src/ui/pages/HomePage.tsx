@@ -18,6 +18,7 @@ import {
   useDealNew,
   useGame,
   useLearn,
+  usePrivacyHref,
   useSettings,
   useT,
 } from '../gameStore';
@@ -116,6 +117,7 @@ export function HomePage() {
   const dealError = useGame((s) => s.dealError);
   const progress = useLearn((s) => s.progress);
   const navigate = useNavigate();
+  const privacyHref = usePrivacyHref();
   const first = isFirstVisit(progress);
   const read = progress.read.filter((n) => chapterOf(n)).length;
 
@@ -204,6 +206,15 @@ export function HomePage() {
         {t.home.creditsBy} ·{' '}
         <a href="LICENSE-DDS.txt" target="_blank" className="underline hover:text-white/80">
           Apache-2.0
+        </a>{' '}
+        ·{' '}
+        <a
+          href={privacyHref}
+          target="_blank"
+          rel="noopener"
+          className="underline hover:text-white/80"
+        >
+          {t.common.privacy}
         </a>
       </footer>
     </main>
