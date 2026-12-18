@@ -260,6 +260,8 @@ export const th = {
     dummyFaceDown: (n: number) => `dummy ยังคว่ำอยู่: ${n} ใบ`,
     tip: 'คำแนะนำ',
     gotIt: 'เข้าใจแล้ว',
+    /** Where the tip is among those waiting (M43), for screen readers; the screen shows "1/3". */
+    tipCount: (n: number, total: number) => `คำแนะนำที่ ${n} จาก ${total}`,
   },
 
   /** The auction above the table (SPEC §8, M27). Calls are written the same in both languages. */

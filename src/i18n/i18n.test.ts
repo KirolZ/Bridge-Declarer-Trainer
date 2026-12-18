@@ -47,6 +47,7 @@ function sayings(m: Messages): string[] {
     m.storeMessage({ kind: 'dealRelaxed', wanted: 'slam', got: 'gameUp' }),
     m.common.notSaved(m.stats.notSavedWhat),
     m.home.chapters(3, 14),
+    m.table.tipCount(2, 3),
     m.settings.locked(m.settings.botSpeedLocked),
     ...[0, 1, 2].flatMap((n) => [
       m.table.hintUsed(n),

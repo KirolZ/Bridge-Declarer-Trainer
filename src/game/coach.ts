@@ -66,39 +66,49 @@ export type CoachTipId = CoachTip['id'];
 export const EXPLAINED_TRICKS = 3;
 
 /**
- * The tip to show now, or null. Each tip shows from its moment until dismissed for good
- * (`dismissed`); several pending tips show one at a time, the one to act on first (North to
+ * Every tip waiting to be read, in the order they show (TASKS M43: the table counts them). Each tip
+ * waits from its moment until dismissed for good (`dismissed`): the one to act on first (North to
  * play), then in the order they came up. `trick-won` always explains the last trick finished.
  */
+export function coachTips(
+  play: PlayState,
+  dismissed: readonly string[],
+  auction?: Auction,
+): CoachTip[] {
+  const open = (id: CoachTipId) => !dismissed.includes(id);
+  const seat = toPlay(play);
+  const trump = trumpOf(play);
+  const done = completedTricks(play);
+  const tips: CoachTip[] = [];
+
+  if (seat === 'N' && open('north-turn')) tips.push({ id: 'north-turn' });
+  if (open('contract')) tips.push({ id: 'contract' });
+  if (auction && open('auction')) {
+    const index = auction.calls.findIndex(
+      (c, i) => c.kind !== 'pass' && sideOf(callerAt(auction.dealer, i)) === 'EW',
+    );
+    if (index >= 0) tips.push({ id: 'auction', index, seat: callerAt(auction.dealer, index) });
+  }
+  if (play.plays.length > 0 && open('dummy')) tips.push({ id: 'dummy' });
+
+  const wins = done.map((t, i) => trickWin(t, i + 1, trump));
+  const ruff = wins.find((w) => w.how !== 'high');
+  if (ruff && open('ruff')) tips.push({ id: 'ruff', win: ruff });
+
+  const last = wins.at(-1);
+  if (last && last.trick <= EXPLAINED_TRICKS && open('trick-won')) {
+    tips.push({ id: 'trick-won', win: last });
+  }
+  return tips;
+}
+
+/** The tip to show now (the first of `coachTips`), or null. */
 export function coachTip(
   play: PlayState,
   dismissed: readonly string[],
   auction?: Auction,
 ): CoachTip | null {
-  const open = (id: CoachTipId) => !dismissed.includes(id);
-  const seat = toPlay(play);
-  const trump = trumpOf(play);
-  const done = completedTricks(play);
-
-  if (seat === 'N' && open('north-turn')) return { id: 'north-turn' };
-  if (open('contract')) return { id: 'contract' };
-  if (auction && open('auction')) {
-    const index = auction.calls.findIndex(
-      (c, i) => c.kind !== 'pass' && sideOf(callerAt(auction.dealer, i)) === 'EW',
-    );
-    if (index >= 0) return { id: 'auction', index, seat: callerAt(auction.dealer, index) };
-  }
-  if (play.plays.length > 0 && open('dummy')) return { id: 'dummy' };
-
-  const wins = done.map((t, i) => trickWin(t, i + 1, trump));
-  const ruff = wins.find((w) => w.how !== 'high');
-  if (ruff && open('ruff')) return { id: 'ruff', win: ruff };
-
-  const last = wins.at(-1);
-  if (last && last.trick <= EXPLAINED_TRICKS && open('trick-won')) {
-    return { id: 'trick-won', win: last };
-  }
-  return null;
+  return coachTips(play, dismissed, auction)[0] ?? null;
 }
 
 /**

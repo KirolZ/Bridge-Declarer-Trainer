@@ -250,6 +250,7 @@ export const en: Messages = {
     dummyFaceDown: (n) => `Dummy still face down: ${n} card${n === 1 ? '' : 's'}`,
     tip: 'Tip',
     gotIt: 'Got it',
+    tipCount: (n, total) => `Tip ${n} of ${total}`,
   },
 
   auction: {

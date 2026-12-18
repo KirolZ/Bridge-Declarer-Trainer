@@ -18,7 +18,7 @@ import {
   tricksNeeded,
   tricksWon,
 } from '../../engine';
-import { coachTip, guideChapterFor } from '../../game/coach';
+import { coachTips, guideChapterFor } from '../../game/coach';
 import { canUndo, isHandOver, isPlayerTurn, tricksLeft } from '../../game/playStore';
 import { reviewHand } from '../../game/review';
 import { DealingOverlay } from '../DealingOverlay';
@@ -119,7 +119,8 @@ function reviewStatus(complete: boolean, failed: boolean): ReviewStatus {
 export function PlayTable() {
   const state = useGame((s) => s);
   const t = useT();
-  const { hand, play, trickPause, botThinking, error, notice, hint, studyMode, epoch } = state;
+  const { hand, play, trickPause, botThinking, error, notice, hint, studyMode, epoch, handSerial } =
+    state;
   const dealing = useGame((s) => s.dealing);
   const dealNew = useDealNew();
   const root = useRef<HTMLDivElement>(null);
@@ -141,6 +142,11 @@ export function PlayTable() {
     null,
   );
   const dismissedTips = useLearn((s) => s.progress.tips);
+  /**
+   * Beginner tips read (dismissed) in hand `serial` since none was waiting, for the "2/3" on the
+   * tip (M43): counting starts again once every waiting tip is read, and with each new hand.
+   */
+  const [tipsRead, setTipsRead] = useState({ serial: handSerial, read: 0 });
 
   const seat = play ? toPlay(play) : null;
   const playerTurn = isPlayerTurn(state);
@@ -207,7 +213,13 @@ export function PlayTable() {
   }, []);
   const onCloseReplay = useCallback(() => setReplayTrick(null), []);
   const onCloseGuide = useCallback(() => setGuide(null), []);
-  const onDismissTip = useCallback((id: string) => learnStore.getState().dismissTip(id), []);
+  const onDismissTip = useCallback(
+    (id: string) => {
+      setTipsRead((r) => ({ serial: handSerial, read: r.serial === handSerial ? r.read + 1 : 1 }));
+      learnStore.getState().dismissTip(id);
+    },
+    [handSerial],
+  );
   // The auction (M33): with room beside the table, a panel there that is always open; otherwise one
   // line above the table and a sheet the player opens (never on its own, so the table keeps its
   // room). The sheet stays as the player left it until the hand ends.
@@ -215,10 +227,9 @@ export function PlayTable() {
   const side = useMediaQuery(SIDE_SCREEN);
   const top = useMediaQuery(TOP_SCREEN);
   const sheet = !side && !top;
-  const auctionOpen = auctionToggle?.serial === state.handSerial && auctionToggle.open;
+  const auctionOpen = auctionToggle?.serial === handSerial && auctionToggle.open;
   const dummyUp = plays > 0 || studyMode;
   const auctionInfo = useAuctionInfo(hand, dummyUp);
-  const handSerial = state.handSerial;
   const onToggleAuction = useCallback(
     () => setAuctionToggle({ serial: handSerial, open: !auctionOpen }),
     [handSerial, auctionOpen],
@@ -274,7 +285,14 @@ export function PlayTable() {
       }
     : undefined;
   const blockedText = blocked?.at === plays ? blocked.text : null;
-  const tip = beginner && !over ? coachTip(play, dismissedTips, hand.auction) : null;
+  const tips = beginner && !over ? coachTips(play, dismissedTips, hand.auction) : [];
+  const tip = tips[0] ?? null;
+  // Nothing waiting, or a new hand: the next tip is "1/…" again (adjusting state while rendering,
+  // the React way to reset it from what changed).
+  if (tipsRead.read !== 0 && (tips.length === 0 || tipsRead.serial !== handSerial)) {
+    setTipsRead({ serial: handSerial, read: 0 });
+  }
+  const tipCount = tipsRead.serial === handSerial ? tipsRead.read : 0;
   const active = (s: Seat) => !trickPause && !over && seat === s;
 
   let status = '';
@@ -385,6 +403,7 @@ export function PlayTable() {
             contract={play.contract}
             totalTricks={total}
             onDismiss={onDismissTip}
+            position={{ n: tipCount + 1, total: tipCount + tips.length }}
             bidding={
               hand.auction && auctionInfo
                 ? { auction: hand.auction, meanings: auctionInfo.meanings }

@@ -1,5 +1,6 @@
 // Beginner-mode tips on the table (SPEC §7.8): one short message at a time at the corner of the
-// table; "got it" hides that tip for good. Which tip shows is `coachTip` (src/game/coach.ts).
+// table; "got it" hides that tip for good. Which tip shows is `coachTips` (src/game/coach.ts);
+// with more than one waiting the tip says where the player is, e.g. "1/3" (M43).
 
 import { motion } from 'framer-motion';
 import type { Meaning } from '../../bidding';
@@ -74,6 +75,8 @@ type CoachTipViewProps = {
   totalTricks: number;
   onDismiss: (id: CoachTip['id']) => void;
   bidding?: TipAuction;
+  /** This tip is number `n` of `total` (read ones included); shown when `total` > 1. */
+  position?: { n: number; total: number };
 };
 
 export function CoachTipView({
@@ -82,6 +85,7 @@ export function CoachTipView({
   totalTricks,
   onDismiss,
   bidding,
+  position,
 }: CoachTipViewProps) {
   const t = useT();
   const key = tip ? `${tip.id}${'win' in tip ? tip.win.trick : ''}` : 'none';
@@ -101,14 +105,24 @@ export function CoachTipView({
           <span aria-hidden="true">💬</span>
           <span className="flex-1">
             <Rich text={tipText(t, tip, contract, totalTricks, bidding)} />
-            <button
-              type="button"
-              onClick={() => onDismiss(tip.id)}
-              data-testid="coach-dismiss"
-              className="mt-1 block rounded-md bg-sky-300 px-2.5 py-0.5 text-xs font-semibold text-black hover:bg-sky-200 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
-            >
-              {t.table.gotIt}
-            </button>
+            <span className="mt-1 flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => onDismiss(tip.id)}
+                data-testid="coach-dismiss"
+                className="block rounded-md bg-sky-300 px-2.5 py-0.5 text-xs font-semibold text-black hover:bg-sky-200 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
+              >
+                {t.table.gotIt}
+              </button>
+              {position && position.total > 1 && (
+                <span data-testid="coach-count" className="text-xs text-sky-100/80 tabular-nums">
+                  <span aria-hidden="true">
+                    {position.n}/{position.total}
+                  </span>
+                  <span className="sr-only">{t.table.tipCount(position.n, position.total)}</span>
+                </span>
+              )}
+            </span>
           </span>
         </motion.aside>
       )}

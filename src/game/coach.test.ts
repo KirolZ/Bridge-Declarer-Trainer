@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { Call, Contract, Level, PlayState, Strain } from '../engine';
 import { applyPlay, newPlayState, parseCardCode, parseHand } from '../engine';
 import type { CoachTip } from './coach';
-import { coachTip, guideChapterFor, trickWin } from './coach';
+import { coachTip, coachTips, guideChapterFor, trickWin } from './coach';
 
 // West leads ♥A; South has no ♥ and ruffs, then wins ♦5 and ♠3.
 const deal = {
@@ -86,6 +86,26 @@ describe('coachTip', () => {
     const tip = coachTip(play, ['contract', 'north-turn', 'dummy', 'ruff']);
     expect(summary(tip)).toBe('trick-won:3:S:high');
     expect(tip && 'win' in tip && tip.win.discard).toBe(true);
+  });
+});
+
+describe('coachTips (M43)', () => {
+  const all = (play: PlayState, dismissed: string[] = []) =>
+    coachTips(play, dismissed).map(summary);
+
+  it('lists every waiting tip in the order they show; coachTip is the first', () => {
+    expect(all(after(0))).toEqual(['contract']);
+    // West led, North to play: the turn first, then the contract, then dummy.
+    expect(all(after(1))).toEqual(['north-turn', 'contract', 'dummy']);
+    expect(all(after(4))).toEqual(['contract', 'dummy', 'ruff:1:S:ruff', 'trick-won:1:S:ruff']);
+    for (const n of [0, 1, 4, 8, 12]) {
+      expect(summary(coachTip(after(n), []))).toBe(all(after(n))[0] ?? null);
+    }
+  });
+
+  it('drops what was dismissed and is empty once all are read', () => {
+    expect(all(after(1), ['north-turn'])).toEqual(['contract', 'dummy']);
+    expect(all(after(12), ['contract', 'north-turn', 'dummy', 'ruff', 'trick-won'])).toEqual([]);
   });
 });
 

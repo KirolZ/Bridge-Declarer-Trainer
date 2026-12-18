@@ -89,11 +89,17 @@ test('beginner mode: tips, why a card cannot be played, the ? panel, the score e
   });
   await page.goto(HAND);
   const tip = page.getByTestId('coach-tip');
+  const count = tip.getByTestId('coach-count');
   await expect(tip).toHaveAttribute('data-tip', 'contract');
   await expect(tip).toContainText('contract คือ 3♥ — ต้องได้ 9 trick โดย ♥ เป็น trump');
+  // One tip waiting: no count (M43).
+  await expect(count).toHaveCount(0);
 
   // West leads; North (dummy) plays next: the tip to act on comes first.
   await expect(tip).toHaveAttribute('data-tip', 'north-turn', { timeout: 15_000 });
+  // Three tips are waiting now (North to play, the contract, dummy): the tip says so (M43).
+  await expect(count.locator('[aria-hidden="true"]')).toHaveText('1/3');
+  await expect(count).toContainText('คำแนะนำที่ 1 จาก 3');
   const north = page.getByRole('region', { name: 'North (dummy)' });
   const south = page.getByRole('region', { name: 'South (คุณ)' });
   const status = page.getByTestId('status');
@@ -122,11 +128,15 @@ test('beginner mode: tips, why a card cannot be played, the ? panel, the score e
   await expect(panel).toBeHidden();
   await expect(page).toHaveURL(/#\/play\//);
 
-  // "เข้าใจแล้ว" hides a tip for good; the next one comes up.
+  // "เข้าใจแล้ว" hides a tip for good; the next one comes up, counted on (M43).
+  await expect(count.locator('[aria-hidden="true"]')).toHaveText('1/3');
   await tip.getByTestId('coach-dismiss').click();
   await expect(tip).toHaveAttribute('data-tip', 'contract');
+  await expect(count.locator('[aria-hidden="true"]')).toHaveText('2/3');
+  await noSideScroll(page);
   await tip.getByTestId('coach-dismiss').click();
   await expect(tip).toHaveAttribute('data-tip', 'dummy');
+  await expect(count.locator('[aria-hidden="true"]')).toHaveText('3/3');
   await tip.getByTestId('coach-dismiss').click();
   await expect(tip).toHaveCount(0);
 
