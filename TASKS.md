@@ -1335,3 +1335,6 @@ e2e 26.2 ผ่านทั้ง desktop + มือถือ, check ทั้�
 > test: `coach.test.ts` เพิ่ม 2 ข้อ (`coachTips` ลำดับ + ตรงกับ `coachTip`, ข้อที่ปิดแล้วหาย), `i18n.test.ts` ตรวจ `tipCount` ทั้งสองภาษา,
 > e2e `beginner.spec.ts` ข้อเดียวไม่มีตัวนับ → 1/3 → 2/3 → 3/3 — `pnpm test` 908 ข้อ, `pnpm test:e2e` 186 ข้อผ่าน (ข้าม 2 = test ของโดเมนจริง),
 > lint / typecheck / format ผ่าน; ภาพกล่องที่ 360 / 1280 px ตัวนับอยู่ข้างปุ่ม ไม่บังอะไร; บท 14 ไม่ได้พูดถึงกล่องนี้ ไม่ต้องแก้
+>
+> **สถานะ (2026-12-18, deploy):** ผู้ใช้ดู preview (`feature-tip-counter.bridge-trainer.pages.dev` — อยู่หลัง Cloudflare Access) แล้วสั่ง merge + push
+> → `main` `146876b`, Pages deploy ภายใน ~1 นาที; e2e `beginner` + `smoke` กับ `E2E_BASE_URL=https://bridge-trainer.1cu.dev` 6 ข้อผ่าน (เห็น 1/3 → 2/3 → 3/3 บนเว็บจริง)
