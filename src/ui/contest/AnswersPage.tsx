@@ -199,7 +199,12 @@ function PlayedBoard({ week, board }: { week: string; board: AnswerBoard }) {
     setStore(s);
     return dispose;
   }, [board]);
-  return store && <PlayTable store={store} backTo={answersPath(week)} />;
+  const t = useT();
+  return (
+    store && (
+      <PlayTable store={store} exit={{ to: answersPath(week), label: t.answers.backToAnswers }} />
+    )
+  );
 }
 
 export function AnswerBoardPage() {

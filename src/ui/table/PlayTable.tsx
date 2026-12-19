@@ -48,7 +48,7 @@ import type { BlockedHandler, CardMode, PlayHandler } from './hands';
 import { DummyHand, FaceDownRow, FannedHand, HiddenHand, OpenHand } from './hands';
 import { InfoBar } from './InfoBar';
 import { SEAT_NAME } from './labels';
-import type { ReviewStatus } from './ResultPanel';
+import type { ReviewStatus, TableExit } from './ResultPanel';
 import { ResultPanel } from './ResultPanel';
 import { ReplayView } from './ReplayView';
 import type { PendingPlay } from './TrickArea';
@@ -133,11 +133,11 @@ type PlayTableProps = {
   store?: PlayStore;
   /** Set in the contest: no practice tools, no review. */
   contest?: ContestTable;
-  /** Where the back arrow goes outside the contest (default: home) — the answers of a board. */
-  backTo?: string;
+  /** Outside the contest: the page the hand came from (the answers of a board, M48) — default home. */
+  exit?: TableExit;
 };
 
-export function PlayTable({ store = gameStore, contest, backTo }: PlayTableProps) {
+export function PlayTable({ store = gameStore, contest, exit }: PlayTableProps) {
   const state = useStore(store, (s: PlayStoreState) => s);
   const t = useT();
   const practice = contest === undefined;
@@ -348,7 +348,7 @@ export function PlayTable({ store = gameStore, contest, backTo }: PlayTableProps
         won={won}
         trickNumber={trickNumber}
         totalTricks={total}
-        backTo={contest?.backTo ?? backTo}
+        backTo={contest?.backTo ?? exit?.to}
         actions={
           practice && (
             <ActionBar
@@ -567,6 +567,7 @@ export function PlayTable({ store = gameStore, contest, backTo }: PlayTableProps
           onRetryReview={() => setReviewTry((n) => n + 1)}
           onReplay={setReplayTrick}
           onNewHand={() => void dealNew()}
+          exit={exit}
           onRestart={onRestart}
           onUndo={onUndo}
         />

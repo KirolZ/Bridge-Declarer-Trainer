@@ -167,6 +167,14 @@ test('reviews your play: the summary, the analysis, the replay, playing again', 
   await page.getByTestId('replay').getByRole('button').first().click();
   await expect(page.getByTestId('result')).toBeVisible();
 
+  // The main button goes back to the answers (no new deal here).
+  await expect(page.getByTestId('result-exit')).toHaveText('กลับหน้าเฉลย');
+  await expect(page.getByTestId('result-exit')).toHaveAttribute(
+    'href',
+    `#/contest/answers/${LAST}`,
+  );
+  await expect(page.getByRole('button', { name: 'แจกไพ่ใหม่' })).toHaveCount(0);
+
   // Playing it again starts from the opening lead, as practice.
   await page.getByRole('button', { name: 'เล่นมือนี้ใหม่' }).click();
   await expect(page.getByTestId('result')).toHaveCount(0);
@@ -205,4 +213,12 @@ test('shows the answers without logging in', async ({ page }) => {
   await expect(page.getByTestId('answer-board')).toHaveCount(10);
   await expect(page.getByTestId('answer-review')).toHaveCount(0);
   await expect(card(page, 1).getByTestId('answer-yours')).toHaveText('ของคุณ: ไม่ได้เล่น');
+});
+
+test('the summary’s main button goes back to the answers', async ({ page }) => {
+  await fakeApi(page);
+  await page.goto(`/#/contest/answers/${LAST}/1`);
+  await page.getByTestId('result-exit').click();
+  await expect(page).toHaveURL(new RegExp(`#/contest/answers/${LAST}$`));
+  await expect(page.getByTestId('answer-board')).toHaveCount(10);
 });

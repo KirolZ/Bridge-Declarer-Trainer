@@ -20,6 +20,9 @@ import { ShareButton } from './ShareButton';
 
 export type ReviewStatus = 'loading' | 'failed' | 'ready';
 
+/** A page the table was opened from: the back arrow and the summary's main button go there. */
+export type TableExit = { readonly to: string; readonly label: string };
+
 type ResultPanelProps = {
   hand: HandSetup;
   contract: Contract;
@@ -40,6 +43,11 @@ type ResultPanelProps = {
   /** Opens the replay at `trick` (1-based). */
   onReplay: (trick: number) => void;
   onNewHand: () => void;
+  /**
+   * Where this hand came from, as the main button in place of "new deal" (the answers of a contest
+   * board, M48 — the user asked for a way back).
+   */
+  exit?: TableExit;
   onRestart: () => void;
   onUndo: () => void;
 };
@@ -207,6 +215,7 @@ export function ResultPanel(props: ResultPanelProps) {
   const result = scoreBreakdown(contract, nsTricks, isDeclarerVulnerable(vulnerability));
   const needed = tricksNeeded(contract);
   const first = useRef<HTMLButtonElement>(null);
+  const firstLink = useRef<HTMLAnchorElement>(null);
   const t = useT();
   const [auctionOpen, setAuctionOpen] = useState(false);
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -217,7 +226,7 @@ export function ResultPanel(props: ResultPanelProps) {
   // The buttons sit on a panel with a tab while the content scrolls or they are hidden.
   const tabbed = scrollable || buttonsHidden;
   // No scroll: the top of a long summary (the result) stays in view.
-  useEffect(() => first.current?.focus({ preventScroll: true }), []);
+  useEffect(() => (first.current ?? firstLink.current)?.focus({ preventScroll: true }), []);
 
   const notes = [
     claimed && t.result.byClaim,
@@ -361,14 +370,25 @@ export function ResultPanel(props: ResultPanelProps) {
                     <ShareButton hand={props.hand} className={SECONDARY} />
                   </div>
                   <div className="flex w-full gap-2">
-                    <button
-                      ref={first}
-                      type="button"
-                      onClick={props.onNewHand}
-                      className="flex-1 rounded-lg bg-amber-400 px-4 py-2 font-semibold text-black hover:bg-amber-300 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
-                    >
-                      {t.table.newDeal}
-                    </button>
+                    {props.exit ? (
+                      <Link
+                        ref={firstLink}
+                        to={props.exit.to}
+                        className="flex-1 rounded-lg bg-amber-400 px-4 py-2 font-semibold text-black hover:bg-amber-300 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none text-center"
+                        data-testid="result-exit"
+                      >
+                        {props.exit.label}
+                      </Link>
+                    ) : (
+                      <button
+                        ref={first}
+                        type="button"
+                        onClick={props.onNewHand}
+                        className="flex-1 rounded-lg bg-amber-400 px-4 py-2 font-semibold text-black hover:bg-amber-300 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
+                      >
+                        {t.table.newDeal}
+                      </button>
+                    )}
                     <button type="button" onClick={props.onRestart} className={SECONDARY}>
                       {t.table.restart}
                     </button>
