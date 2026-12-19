@@ -223,6 +223,10 @@ export const CH14: Chapter<Bilingual> = {
           th: '**ดูเฉลย** (ในตารางอันดับของสัปดาห์ที่จบแล้ว และในหน้าการแข่ง) เปิดเมื่อจบสัปดาห์ ดูได้โดยไม่ต้องเข้าสู่ระบบ: ทั้ง 10 มือพร้อมผลของทุกคน (ทำได้กี่คน แต้มเฉลี่ย จำนวนคนตาม trick ที่ได้) — **ดูการเล่นของคุณ** เปิดมือที่คุณเล่นจบที่หน้าสรุปผลแบบปกติ (การวิเคราะห์ ดูย้อนหลังเห็นทั้ง 4 มือ เล่นมือนี้ใหม่) และ **เล่นฝึก** เปิดมือนั้นแบบเล่นปกติ — ทั้งหมดไม่นับอันดับ',
           en: '**See the answers** (on the leaderboard of a week that is over, and on the contest page) opens when the week is over, without logging in: all 10 boards with everyone’s results (how many made it, the average score, players by tricks taken). **Review your play** opens a board you finished at the usual summary (the analysis, the replay with all four hands, playing it again), and **Practise** opens the board as an ordinary hand — none of it is ranked.',
         },
+        {
+          th: '**โปรไฟล์**: แตะชื่อในตารางอันดับ (หรือ **🏅 ถ้วยของฉัน** ในหน้าการแข่ง) เพื่อดูตู้ถ้วยและผลแต่ละสัปดาห์ — อันดับ 1–3 ของสัปดาห์ได้ถ้วย 🥇🥈🥉 (เท่ากันได้ถ้วยเดียวกัน) หลังจบสัปดาห์ ทุกคนดูโปรไฟล์ได้',
+          en: '**Profile**: tap a name on the leaderboard (or **🏅 My trophies** on the contest page) to see the trophy case and weekly results — places 1 to 3 of a week win a 🥇🥈🥉 trophy (a tie shares it) once the week is over. Anyone can see a profile.',
+        },
       ],
     },
     { kind: 'h', text: { th: 'แจ้งปัญหา / ข้อเสนอแนะ', en: 'Report a bug / feedback' } },

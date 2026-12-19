@@ -614,6 +614,9 @@ export const th = {
     yours: 'ของคุณ',
     yourRank: (rank: number) => `อันดับ ${rank}`,
     yourProgress: (finished: number) => `จบแล้ว ${finished}/10 มือ — จบครบ 10 มือถึงติดอันดับ`,
+    disqualified: 'ถูกตัดสิทธิ์สัปดาห์นี้ (ตรวจพบไพ่ของฝั่งป้องกันที่ไม่ใช่ของบอท) — ไม่ติดอันดับ',
+    myProfile: 'ถ้วยของฉัน',
+    profileOf: (nickname: string) => `ดูโปรไฟล์ของ ${nickname}`,
     guest: 'เข้าสู่ระบบที่หน้าการแข่งเพื่อเข้าแข่งและติดอันดับ',
     toContest: 'ไปหน้าการแข่ง',
     scoresHelp: 'แตะแถวเพื่อดูแต้มรายมือ',
@@ -621,6 +624,20 @@ export const th = {
     refresh: 'โหลดใหม่',
     loading: 'กำลังโหลด…',
     failed: 'โหลดตารางอันดับไม่สำเร็จ',
+  },
+
+  /** A contest player's profile: trophies and weekly places (SPEC §7.9, M49). */
+  profile: {
+    title: 'โปรไฟล์',
+    trophies: 'ตู้ถ้วย',
+    place: (place: number) => `อันดับ ${place}`,
+    noTrophies: 'ยังไม่มีถ้วย — ติดอันดับ 1–3 ของสัปดาห์เพื่อรับถ้วย',
+    weekOf: (date: string) => `สัปดาห์ของ ${date}`,
+    weeks: 'ผลแต่ละสัปดาห์',
+    noWeeks: 'ยังไม่มีผลของสัปดาห์ที่จบแล้ว',
+    rankOf: (rank: number, players: number) => `${rank}/${players}`,
+    rule: 'ถ้วยแจกหลังจบสัปดาห์ (อันดับเท่ากันได้ถ้วยเดียวกัน) — แสดงเฉพาะสัปดาห์ที่จบแล้วและเล่นครบ 10 มือ',
+    missing: 'ไม่พบผู้เล่นชื่อนี้ (อาจเปลี่ยนชื่อเล่นไปแล้ว)',
   },
 
   /** The answers of a contest week that is over (SPEC §7.9, M48). */

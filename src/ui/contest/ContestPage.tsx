@@ -10,7 +10,7 @@ import type { Messages } from '../../i18n';
 import { accountStore, contest, useAccount, useLanguage, useT } from '../gameStore';
 import { PageHeader } from '../pages/PageHeader';
 import { GoldLink } from './GoldLink';
-import { answersPath, contestDate, leaderboardPath, signedScore } from './format';
+import { answersPath, contestDate, leaderboardPath, profilePath, signedScore } from './format';
 import { NicknameForm } from './NicknameForm';
 
 const CARD = 'flex flex-col gap-3 rounded-2xl bg-black/25 p-4';
@@ -231,6 +231,13 @@ function Player({ week }: { week: string }) {
         </strong>
         <Link to="/settings" className="text-amber-200 hover:underline">
           {c.nicknameChange}
+        </Link>
+        <Link
+          to={profilePath(user.nickname)}
+          className="text-amber-200 hover:underline"
+          data-testid="contest-my-profile"
+        >
+          🏅 {t.leaderboard.myProfile}
         </Link>
       </p>
       <WeekBoards week={week} />

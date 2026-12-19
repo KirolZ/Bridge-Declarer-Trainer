@@ -270,6 +270,11 @@ test('logs in, picks a nickname and sees the 10 boards of the week', async ({ pa
   await form.getByRole('button', { name: 'บันทึกชื่อเล่น' }).click();
 
   await expect(page.getByTestId('contest-nickname-shown')).toHaveText('สมชาย Bridge');
+  // Their own trophy case (M49).
+  await expect(page.getByTestId('contest-my-profile')).toHaveAttribute(
+    'href',
+    `#/contest/player/${encodeURIComponent('สมชาย Bridge')}`,
+  );
   await expect(page.locator('[data-testid="contest-boards"] li')).toHaveCount(10);
   await expect(boardRow(page, 1)).toHaveAttribute('data-status', 'new');
   await expect(page.getByTestId('contest-total')).toHaveText('0');

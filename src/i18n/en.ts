@@ -580,6 +580,9 @@ export const en: Messages = {
     yours: 'Yours',
     yourRank: (rank) => `Rank ${rank}`,
     yourProgress: (finished) => `${finished}/10 boards done — finish all 10 to be ranked`,
+    disqualified: 'Disqualified this week (defence cards that were not the bot’s) — not ranked',
+    myProfile: 'My trophies',
+    profileOf: (nickname) => `See the profile of ${nickname}`,
     guest: 'Log in on the contest page to take part and be ranked',
     toContest: 'Go to the contest',
     scoresHelp: 'Tap a line to see its board scores',
@@ -587,6 +590,19 @@ export const en: Messages = {
     refresh: 'Reload',
     loading: 'Loading…',
     failed: 'Could not load the leaderboard',
+  },
+
+  profile: {
+    title: 'Profile',
+    trophies: 'Trophy case',
+    place: (place) => `Place ${place}`,
+    noTrophies: 'No trophies yet — finish 1st to 3rd in a week to win one',
+    weekOf: (date) => `Week of ${date}`,
+    weeks: 'Weekly results',
+    noWeeks: 'No results of a finished week yet',
+    rankOf: (rank, players) => `${rank}/${players}`,
+    rule: 'Trophies are given when the week is over (a tie shares the trophy) — only finished weeks with all 10 boards played are shown',
+    missing: 'No player has this nickname (it may have been changed)',
   },
 
   answers: {

@@ -19,6 +19,9 @@ export function contestDate(ms: number, language: string, withTime = false): str
 export const leaderboardPath = (week: string | null) =>
   week === null ? '/contest/leaderboard' : `/contest/leaderboard/${week}`;
 
+/** A player's profile (trophies, weekly places). */
+export const profilePath = (nickname: string) => `/contest/player/${encodeURIComponent(nickname)}`;
+
 /** The answers of a week that is over, or of one of its boards. */
 export const answersPath = (week: string, board?: number) =>
   board === undefined ? `/contest/answers/${week}` : `/contest/answers/${week}/${board}`;

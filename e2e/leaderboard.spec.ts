@@ -1,7 +1,8 @@
 import type { Page, Route } from './fixtures';
 import { LOCAL_API, corsHeaders, expect, test } from './fixtures';
 
-// TASKS M47: the contest leaderboard against a fake bridge-api answering like M9 (SPEC §5.5).
+// TASKS M47: the contest leaderboard against a fake bridge-api answering like M9 (SPEC §5.5);
+// M49: the player profiles it links to (bridge-api M11, SPEC §5.8).
 
 function collectErrors(page: Page): string[] {
   const errors: string[] = [];
@@ -28,9 +29,15 @@ type Line = {
 type Me = {
   nickname: string;
   rank: number | null;
+  disqualified?: boolean;
   finished: number;
   total: number;
   thinkMs: number;
+};
+
+type Profile = {
+  trophies: { week: string; place: number; total: number }[];
+  weeks: { week: string; rank: number; players: number; total: number }[];
 };
 
 type Fake = {
@@ -39,6 +46,22 @@ type Fake = {
   weeks: string[];
   /** Ranked lines of each week. */
   lines: Record<string, Line[]>;
+  /** By nickname; a missing one is 404. */
+  profiles: Record<string, Profile>;
+  /** Profiles answer 503. */
+  profilesDown?: boolean;
+};
+
+const ALPHA: Profile = {
+  trophies: [
+    { week: '2026-12-14', place: 1, total: 4560 },
+    { week: '2026-12-07', place: 3, total: 900 },
+  ],
+  weeks: [
+    { week: '2026-12-14', rank: 1, players: 12, total: 4560 },
+    { week: '2026-12-07', rank: 3, players: 9, total: 900 },
+    { week: '2026-11-30', rank: 7, players: 8, total: -40 },
+  ],
 };
 
 const LIVE_LINES: Line[] = [
@@ -56,6 +79,7 @@ async function fakeApi(page: Page, init: Partial<Fake> = {}): Promise<Fake> {
       [THIS]: LIVE_LINES,
       [LAST]: [{ rank: 1, nickname: 'Alpha', total: 4560, thinkMs: 10_000, scores: SCORES }],
     },
+    profiles: { Alpha: ALPHA, Bravo: { trophies: [], weeks: [] } },
     ...init,
   };
   await page.route(`${LOCAL_API}/**`, async (route: Route) => {
@@ -110,6 +134,27 @@ async function fakeApi(page: Page, init: Partial<Fake> = {}): Promise<Fake> {
         },
       });
     }
+    const p = /^\/players\/([^/]+)$/.exec(url.pathname);
+    if (p) {
+      if (fake.profilesDown) return route.fulfill({ status: 503, headers, body: '' });
+      const nickname = decodeURIComponent(p[1]!);
+      const profile = fake.profiles[nickname];
+      if (profile) {
+        // Weeks long over: their Monday a few weeks back, as the real API would give them.
+        const past = (id: string) => {
+          const startsAt = Date.parse(`${id}T00:00:00+07:00`);
+          return { id, startsAt, endsAt: startsAt + 7 * DAY, boards: 10 };
+        };
+        return route.fulfill({
+          headers,
+          json: {
+            nickname,
+            trophies: profile.trophies.map((x) => ({ ...x, week: past(x.week), thinkMs: 60_000 })),
+            weeks: profile.weeks.map((x) => ({ ...x, week: past(x.week), thinkMs: 60_000 })),
+          },
+        });
+      }
+    }
     return route.fulfill({ status: 404, headers, json: { error: 'not_found' } });
   });
   return fake;
@@ -139,7 +184,7 @@ test('shows this week live to anyone, from the contest page', async ({ page }) =
   await expect(rows(page).nth(3)).toContainText('1:02:05');
   // Not logged in: how to take part. No board scores during the week.
   await expect(page.getByTestId('leaderboard-yours')).toContainText('เข้าสู่ระบบที่หน้าการแข่ง');
-  await rows(page).first().click();
+  await rows(page).first().locator('td').first().click();
   await expect(page.getByTestId('board-scores')).toHaveCount(0);
   expect(await hasHorizontalScroll(page)).toBe(false);
   expect(errors).toEqual([]);
@@ -194,4 +239,92 @@ test('says so when nobody is ranked yet, or there is no week at all', async ({ p
   fake.weeks = [];
   await page.reload();
   await expect(page.getByTestId('leaderboard-none')).toHaveText('ยังไม่มีตารางอันดับ');
+});
+
+test('a name on the leaderboard opens its profile: trophy case and weekly places', async ({
+  page,
+}) => {
+  const errors = collectErrors(page);
+  await fakeApi(page);
+  await page.goto('/#/contest/leaderboard');
+  await rows(page).nth(2).getByTestId('leaderboard-profile').click();
+  await expect(page).toHaveURL(/#\/contest\/player\/Alpha$/);
+
+  await expect(page.getByTestId('profile-nickname')).toHaveText('Alpha');
+  await expect(page.getByTestId('trophy-count-1')).toHaveAttribute('data-count', '1');
+  await expect(page.getByTestId('trophy-count-2')).toHaveAttribute('data-count', '0');
+  await expect(page.getByTestId('trophy-count-3')).toHaveAttribute('data-count', '1');
+  const trophies = page.getByTestId('profile-trophy');
+  await expect(trophies).toHaveCount(2);
+  await expect(trophies.first()).toHaveAttribute('data-place', '1');
+  await expect(trophies.first()).toContainText('+4560');
+  await expect(trophies.first().getByRole('link')).toHaveAttribute(
+    'href',
+    '#/contest/leaderboard/2026-12-14',
+  );
+  const weeks = page.getByTestId('profile-week');
+  await expect(weeks).toHaveCount(3);
+  await expect(weeks.nth(0)).toContainText('1/12');
+  await expect(weeks.nth(2)).toContainText('7/8');
+  await expect(weeks.nth(2)).toContainText('−40');
+  await expect(weeks.nth(2)).toContainText('1:00');
+  expect(await hasHorizontalScroll(page)).toBe(false);
+
+  // Back goes to the leaderboard it came from.
+  await page.getByRole('button', { name: 'กลับ' }).click();
+  await expect(page).toHaveURL(/#\/contest\/leaderboard$/);
+  expect(errors).toEqual([]);
+});
+
+test('a final line links its profile too; a player with nothing yet says so', async ({ page }) => {
+  await fakeApi(page, {
+    lines: {
+      [THIS]: LIVE_LINES,
+      [LAST]: [{ rank: 1, nickname: 'Bravo', total: 10, thinkMs: 1, scores: SCORES }],
+    },
+  });
+  await page.goto(`/#/contest/leaderboard/${LAST}`);
+  await page.getByRole('button', { name: 'Bravo' }).click();
+  await page.getByRole('link', { name: 'ดูโปรไฟล์ของ Bravo' }).click();
+  await expect(page.getByTestId('profile-nickname')).toHaveText('Bravo');
+  await expect(page.getByTestId('profile-no-trophies')).toBeVisible();
+  await expect(page.getByTestId('profile-no-weeks')).toBeVisible();
+  await expect(page.getByTestId('trophy-count-1')).toHaveAttribute('data-count', '0');
+});
+
+test('the player’s own profile from the leaderboard, and a week they were taken out of', async ({
+  page,
+}) => {
+  const fake = await fakeApi(page, {
+    me: { nickname: 'Alpha', rank: 3, finished: 10, total: 1000, thinkMs: 20_000 },
+  });
+  await page.goto('/#/contest/leaderboard');
+  await page.getByTestId('leaderboard-my-profile').click();
+  await expect(page.getByTestId('profile-page')).toContainText('คุณ');
+
+  fake.me = {
+    nickname: 'Alpha',
+    rank: null,
+    disqualified: true,
+    finished: 10,
+    total: 1,
+    thinkMs: 1,
+  };
+  fake.lines = { [THIS]: LIVE_LINES.filter((l) => l.nickname !== 'Alpha') };
+  await page.goto('/#/contest/leaderboard');
+  await expect(page.getByTestId('leaderboard-disqualified')).toContainText('ถูกตัดสิทธิ์');
+  await expect(page.getByTestId('leaderboard-yours')).not.toContainText('อันดับ 3');
+});
+
+test('a nickname nobody has, and a profile that cannot load', async ({ page }) => {
+  const fake = await fakeApi(page);
+  await page.goto(`/#/contest/player/${encodeURIComponent('ไม่มีใคร')}`);
+  await expect(page.getByTestId('profile-missing')).toContainText('ไม่พบผู้เล่นชื่อนี้');
+
+  fake.profilesDown = true;
+  await page.goto('/#/contest/player/Alpha');
+  await expect(page.getByTestId('profile-failed')).toBeVisible();
+  fake.profilesDown = false;
+  await page.getByRole('button', { name: 'ลองใหม่' }).click();
+  await expect(page.getByTestId('profile-nickname')).toHaveText('Alpha');
 });

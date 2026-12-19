@@ -18,6 +18,7 @@ import { ContestBoardPage } from './contest/ContestBoardPage';
 import { AnswerBoardPage, AnswersPage } from './contest/AnswersPage';
 import { ContestPage } from './contest/ContestPage';
 import { LeaderboardPage } from './contest/LeaderboardPage';
+import { ProfilePage } from './contest/ProfilePage';
 
 // Hash routing (#/...) so dist/ can be served as static files from anywhere (SPEC §2).
 const router = createHashRouter([
@@ -29,6 +30,7 @@ const router = createHashRouter([
   { path: '/contest/leaderboard', element: <LeaderboardPage /> },
   { path: '/contest/leaderboard/:week', element: <LeaderboardPage /> },
   { path: '/contest/answers/:week', element: <AnswersPage /> },
+  { path: '/contest/player/:nickname', element: <ProfilePage /> },
   { path: '/contest/answers/:week/:board', element: <AnswerBoardPage /> },
   { path: '/contest/:week/:board', element: <ContestBoardPage /> },
   { path: '/learn', element: <LearnPage /> },

@@ -24,6 +24,7 @@ import {
   parseCurrent,
   parseAnswers,
   parseLeaderboard,
+  parseProfile,
   parseWeeks,
   parseMyWeek,
 } from './contest';
@@ -168,6 +169,7 @@ function fakeServer(start: readonly Card[] = []) {
     leaderboard: () => Promise.reject(new Error('unused')),
     answers: () => Promise.reject(new Error('unused')),
     myWeek: () => Promise.reject(new Error('unused')),
+    player: () => Promise.reject(new Error('unused')),
     open: () => Promise.reject(new Error('unused')),
     plays(_week, _board, body) {
       sent.push(body);
@@ -322,7 +324,18 @@ describe('leaderboard answers', () => {
       { rank: 1, nickname: 'สมชาย', total: 1500, thinkMs: 90_000, scores: null, you: true },
     ]);
     expect(live.me?.rank).toBe(1);
+    expect(live.me?.disqualified).toBe(false);
     expect(live.final).toBe(false);
+    const out = parseLeaderboard({
+      serverTime: 5,
+      week,
+      final: true,
+      players: 0,
+      playing: 0,
+      ranking: [],
+      me: { nickname: 'สมชาย', rank: null, disqualified: true, finished: 10, total: 1, thinkMs: 1 },
+    });
+    expect(out.me).toMatchObject({ rank: null, disqualified: true });
   });
 
   it('reads the scores of a final week; nobody logged in is no own line', () => {
@@ -342,6 +355,38 @@ describe('leaderboard answers', () => {
     expect(() =>
       parseLeaderboard({ serverTime: 5, week, final: true, players: 1, playing: 0, ranking: [{}] }),
     ).toThrow();
+  });
+});
+
+describe('profile', () => {
+  const week = { id: '2026-12-21', startsAt: 1, endsAt: 2, boards: 10 };
+
+  it('reads the trophies and the weeks', () => {
+    const profile = parseProfile({
+      nickname: 'สมชาย Bridge',
+      trophies: [{ week, place: 2, total: 900, thinkMs: 10_000 }],
+      weeks: [{ week, rank: 2, players: 3, total: 900, thinkMs: 10_000 }],
+    });
+    expect(profile).toEqual({
+      nickname: 'สมชาย Bridge',
+      trophies: [{ week, place: 2, total: 900, thinkMs: 10_000 }],
+      weeks: [{ week, rank: 2, players: 3, total: 900, thinkMs: 10_000 }],
+    });
+  });
+
+  it('refuses a body that is not a profile', () => {
+    for (const body of [
+      null,
+      { nickname: 'A', trophies: [] },
+      { nickname: 'A', trophies: [{ week, place: 4, total: 1, thinkMs: 1 }], weeks: [] },
+      {
+        nickname: 'A',
+        trophies: [],
+        weeks: [{ week: null, rank: 1, players: 1, total: 1, thinkMs: 1 }],
+      },
+    ]) {
+      expect(() => parseProfile(body)).toThrow(ContestError);
+    }
   });
 });
 

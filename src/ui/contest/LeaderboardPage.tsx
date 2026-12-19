@@ -9,7 +9,7 @@ import { clockText } from '../../game/contest';
 import { accountStore, contest, useAccount, useLanguage, useT } from '../gameStore';
 import { PageHeader } from '../pages/PageHeader';
 import { GoldLink } from './GoldLink';
-import { answersPath, contestDate, signedScore } from './format';
+import { answersPath, contestDate, profilePath, signedScore } from './format';
 
 const CARD = 'flex flex-col gap-3 rounded-2xl bg-black/25 p-4';
 const BUTTON =
@@ -117,7 +117,13 @@ function Ranking({ board }: { board: Leaderboard }) {
                         {line.nickname}
                       </button>
                     ) : (
-                      line.nickname
+                      <Link
+                        to={profilePath(line.nickname)}
+                        className="rounded hover:underline focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:outline-none"
+                        data-testid="leaderboard-profile"
+                      >
+                        {line.nickname}
+                      </Link>
                     )}
                     {line.you && (
                       <span className="ml-1.5 rounded-full bg-amber-300 px-1.5 text-xs font-semibold text-black">
@@ -136,6 +142,13 @@ function Ranking({ board }: { board: Leaderboard }) {
                   <tr>
                     <td colSpan={4} className="pb-2">
                       <BoardScores line={line} />
+                      <Link
+                        to={profilePath(line.nickname)}
+                        className="mt-2 inline-block text-sm text-amber-200 hover:underline focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:outline-none"
+                        data-testid="leaderboard-profile"
+                      >
+                        {l.profileOf(line.nickname)} →
+                      </Link>
                     </td>
                   </tr>
                 )}
@@ -171,7 +184,11 @@ function Yours({ board }: { board: Leaderboard }) {
       data-testid="leaderboard-yours"
     >
       <span className="font-semibold">{l.yours}</span>
-      {me.rank !== null ? (
+      {me.disqualified ? (
+        <span className="text-red-200" data-testid="leaderboard-disqualified">
+          {l.disqualified}
+        </span>
+      ) : me.rank !== null ? (
         <>
           <span>{l.yourRank(me.rank)}</span>
           <span className="tabular-nums">{signedScore(me.total)}</span>
@@ -179,6 +196,15 @@ function Yours({ board }: { board: Leaderboard }) {
         </>
       ) : (
         <span className="text-white/80">{l.yourProgress(me.finished)}</span>
+      )}
+      {me.nickname !== null && (
+        <Link
+          to={profilePath(me.nickname)}
+          className="ml-auto text-amber-200 hover:underline"
+          data-testid="leaderboard-my-profile"
+        >
+          🏅 {l.myProfile}
+        </Link>
       )}
     </div>
   );

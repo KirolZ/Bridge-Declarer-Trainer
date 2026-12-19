@@ -65,6 +65,15 @@ pnpm contest:deals --from 2026-12-21 --weeks 8     # → contest-sets/2026-12-21
 ไฟล์นี้คือเฉลยของการแข่ง — `contest-sets/` อยู่ใน `.gitignore` ห้าม commit / แชร์ · อัปขึ้น D1 (เจ้าของเท่านั้น) จาก repo `bridge-api`:
 `pnpm exec wrangler d1 execute bridge-api --remote --file <ไฟล์>` (ลองก่อนด้วย `--local`) — สัปดาห์ที่มีอยู่แล้วจะ fail ไม่ถูกทับ
 
+ตรวจ 3 อันดับแรกหลังจบสัปดาห์ (ถ้วยแจกเองโดย Cron ของ bridge-api — ตรวจทีหลังได้, SPEC §7.9):
+
+```sh
+pnpm contest:check                     # สัปดาห์ล่าสุดที่จบ, อันดับ 1–3, D1 จริง (ต้อง wrangler login ใน bridge-api)
+pnpm contest:check --week 2026-12-21 --top 5 --local
+```
+
+ใบของฝั่งป้องกันที่ไม่ใช่ใบของบอท → สคริปต์พิมพ์คำสั่ง SQL ตัดสิทธิ์ให้ (ไม่รันเอง) — รันแล้ว Cron แจกถ้วยใหม่ภายในชั่วโมง แล้วรันสคริปต์ซ้ำสำหรับอันดับที่เลื่อนขึ้นมา
+
 ลองหน้าการแข่ง (`#/contest`, M46) ในเครื่อง: อัปชุดที่มีสัปดาห์นี้ด้วย `--local` แล้วรัน `pnpm dev` ของ `bridge-api` (พอร์ต 8787)
 คู่กับ `pnpm dev` / `pnpm preview` ของที่นี่ แล้ว login ด้วย Google ตามปกติ (ต้องมี `.dev.vars` ของ bridge-api)
 

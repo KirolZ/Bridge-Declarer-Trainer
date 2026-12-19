@@ -115,6 +115,8 @@ export type Leaderboard = {
   readonly me: {
     readonly nickname: string | null;
     readonly rank: number | null;
+    /** Taken out of the week after the owner's check (bridge-api M11): never ranked. */
+    readonly disqualified: boolean;
     readonly finished: number;
     readonly total: number;
     readonly thinkMs: number;
@@ -146,6 +148,31 @@ export type WeekAnswers = {
   readonly boards: readonly AnswerBoard[];
 };
 
+/** A trophy: place 1–3 of a week that is over (bridge-api SPEC §5.7). */
+export type Trophy = {
+  readonly week: ContestWeek;
+  readonly place: 1 | 2 | 3;
+  readonly total: number;
+  readonly thinkMs: number;
+};
+
+/** A week the player was ranked in, once it is over. */
+export type ProfileWeek = {
+  readonly week: ContestWeek;
+  readonly rank: number;
+  /** Ranked players that week. */
+  readonly players: number;
+  readonly total: number;
+  readonly thinkMs: number;
+};
+
+/** `GET /players/{nickname}` (bridge-api SPEC §5.8): anyone may look. Newest first. */
+export type PlayerProfile = {
+  readonly nickname: string;
+  readonly trophies: readonly Trophy[];
+  readonly weeks: readonly ProfileWeek[];
+};
+
 export type ContestApi = {
   current(): Promise<ContestCurrent>;
   /** Weeks that have started, newest first. */
@@ -154,6 +181,8 @@ export type ContestApi = {
   /** The answers of a week that is over (`week_not_over` before). */
   answers(week: string): Promise<WeekAnswers>;
   myWeek(week: string): Promise<MyWeek>;
+  /** A player's trophies and weekly places (`not_found` for a nickname nobody has). */
+  player(nickname: string): Promise<PlayerProfile>;
   /** Opens the board (counts from now on); opening again gives the board as it is. */
   open(week: string, board: number): Promise<BoardState>;
   plays(week: string, board: number, body: PlaysBody): Promise<BoardState>;
@@ -236,6 +265,7 @@ export function parseLeaderboard(body: unknown): Leaderboard {
     me = {
       nickname: typeof m.nickname === 'string' ? m.nickname : null,
       rank: m.rank === null ? null : num(m.rank, 'me.rank'),
+      disqualified: m.disqualified === true,
       finished: num(m.finished, 'me.finished'),
       total: num(m.total, 'me.total'),
       thinkMs: num(m.thinkMs, 'me.thinkMs'),
@@ -278,6 +308,38 @@ export function parseAnswers(body: unknown): WeekAnswers {
     };
   });
   return { serverTime: num(b.serverTime, 'serverTime'), week, boards };
+}
+
+export function parseProfile(body: unknown): PlayerProfile {
+  const b = obj(body, 'profile');
+  if (!Array.isArray(b.trophies) || !Array.isArray(b.weeks)) throw bad('profile');
+  const week = (v: unknown) => {
+    const w = parseWeek(v);
+    if (w === null) throw bad('week');
+    return w;
+  };
+  const trophies = b.trophies.map((v: unknown): Trophy => {
+    const x = obj(v, 'trophy');
+    const place = x.place;
+    if (place !== 1 && place !== 2 && place !== 3) throw bad('place');
+    return {
+      week: week(x.week),
+      place,
+      total: num(x.total, 'total'),
+      thinkMs: num(x.thinkMs, 'thinkMs'),
+    };
+  });
+  const weeks = b.weeks.map((v: unknown): ProfileWeek => {
+    const x = obj(v, 'week');
+    return {
+      week: week(x.week),
+      rank: num(x.rank, 'rank'),
+      players: num(x.players, 'players'),
+      total: num(x.total, 'total'),
+      thinkMs: num(x.thinkMs, 'thinkMs'),
+    };
+  });
+  return { nickname: str(b.nickname, 'nickname'), trophies, weeks };
 }
 
 export function parseMyWeek(body: unknown): MyWeek {
@@ -382,6 +444,9 @@ export function contestApi(base: string, fetcher: typeof fetch = fetch): Contest
     },
     async myWeek(week) {
       return parseMyWeek(await call(`/contest/${encodeURIComponent(week)}/me`, 'GET'));
+    },
+    async player(nickname) {
+      return parseProfile(await call(`/players/${encodeURIComponent(nickname)}`, 'GET'));
     },
     async open(week, board) {
       return parseBoardState(await call(`${boardPath(week, board)}/open`, 'POST'));
