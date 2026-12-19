@@ -22,6 +22,8 @@ import {
   contestApi,
   parseBoardState,
   parseCurrent,
+  parseLeaderboard,
+  parseWeeks,
   parseMyWeek,
 } from './contest';
 
@@ -161,6 +163,8 @@ function fakeServer(start: readonly Card[] = []) {
   const sent: PlaysBody[] = [];
   const api: ContestApi = {
     current: () => Promise.reject(new Error('unused')),
+    weeks: () => Promise.reject(new Error('unused')),
+    leaderboard: () => Promise.reject(new Error('unused')),
     myWeek: () => Promise.reject(new Error('unused')),
     open: () => Promise.reject(new Error('unused')),
     plays(_week, _board, body) {
@@ -289,5 +293,52 @@ describe('helpers', () => {
     expect(nextBoard(week, 2)).toBe(4);
     expect(nextBoard(week, 4)).toBe(2);
     expect(nextBoard([b(1, 'done')], 1)).toBeNull();
+  });
+});
+
+describe('leaderboard answers', () => {
+  const week = { id: '2026-12-21', startsAt: 1, endsAt: 2, boards: 10 };
+
+  it('reads the weeks', () => {
+    expect(parseWeeks({ serverTime: 3, weeks: [{ ...week, final: true }] })).toEqual([
+      { ...week, final: true },
+    ]);
+    expect(() => parseWeeks({ weeks: [{ id: 1 }] })).toThrow(ContestError);
+  });
+
+  it('reads a live leaderboard and the player’s own line', () => {
+    const live = parseLeaderboard({
+      serverTime: 5,
+      week,
+      final: false,
+      players: 1,
+      playing: 2,
+      ranking: [{ rank: 1, nickname: 'สมชาย', total: 1500, thinkMs: 90_000, you: true }],
+      me: { nickname: 'สมชาย', rank: 1, finished: 10, total: 1500, thinkMs: 90_000 },
+    });
+    expect(live.ranking).toEqual([
+      { rank: 1, nickname: 'สมชาย', total: 1500, thinkMs: 90_000, scores: null, you: true },
+    ]);
+    expect(live.me?.rank).toBe(1);
+    expect(live.final).toBe(false);
+  });
+
+  it('reads the scores of a final week; nobody logged in is no own line', () => {
+    const scores = [420, -50, 1440, 110, 600, -100, 620, 140, 400, 980];
+    const final = parseLeaderboard({
+      serverTime: 5,
+      week,
+      final: true,
+      players: 1,
+      playing: 0,
+      ranking: [{ rank: 1, nickname: 'A', total: 4560, thinkMs: 1, scores }],
+      me: null,
+    });
+    expect(final.ranking[0]?.scores).toEqual(scores);
+    expect(final.ranking[0]?.you).toBe(false);
+    expect(final.me).toBeNull();
+    expect(() =>
+      parseLeaderboard({ serverTime: 5, week, final: true, players: 1, playing: 0, ranking: [{}] }),
+    ).toThrow();
   });
 });

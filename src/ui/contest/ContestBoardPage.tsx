@@ -99,6 +99,13 @@ function ContestResult({ week, state }: { week: string; state: BoardState }) {
           vulnerable={isDeclarerVulnerable(vulnerability)}
         />
         <p className="text-sm text-white/60">{c.resultNote}</p>
+        <Link
+          to={`/contest/leaderboard/${week}`}
+          className="text-sm text-amber-200 hover:underline"
+          data-testid="contest-result-leaderboard"
+        >
+          {t.leaderboard.open}
+        </Link>
         <div className="flex flex-wrap justify-center gap-2">
           <Link to="/contest" className={BUTTON}>
             {c.backToContest}

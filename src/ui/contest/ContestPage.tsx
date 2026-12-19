@@ -298,6 +298,14 @@ export function ContestPage() {
                 {c.nextWeek(contestDate(current.data.next.startsAt, language, true))}
               </p>
             )}
+            {/* The newest week that has been played, if any. */}
+            <Link
+              to="/contest/leaderboard"
+              className="self-start text-sm text-amber-200 hover:underline"
+              data-testid="contest-leaderboard"
+            >
+              {t.leaderboard.open}
+            </Link>
           </>
         )}
         {week !== null && (
@@ -308,6 +316,13 @@ export function ContestPage() {
                 {over ? c.ended : c.timeLeft(timeLeftText(c, week.endsAt - now))}
               </p>
             </div>
+            <Link
+              to={`/contest/leaderboard/${week.id}`}
+              className="self-start text-sm text-amber-200 hover:underline"
+              data-testid="contest-leaderboard"
+            >
+              {t.leaderboard.open}
+            </Link>
             {over ? (
               <button type="button" onClick={load} className={`${BUTTON} self-start`}>
                 {c.reload}

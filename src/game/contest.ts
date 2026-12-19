@@ -85,8 +85,47 @@ export type PlaysBody = {
   readonly thinkMs: readonly number[];
 };
 
+/** A week in `GET /contest/weeks` (started, with its deal set): `final` once it is over. */
+export type PastWeek = ContestWeek & { readonly final: boolean };
+
+/** A line of the leaderboard (bridge-api SPEC §5.5). */
+export type LeaderLine = {
+  readonly rank: number;
+  readonly nickname: string;
+  readonly total: number;
+  readonly thinkMs: number;
+  /** Score of boards 1–10, once the week is over. */
+  readonly scores: readonly number[] | null;
+  /** The logged-in player's line. */
+  readonly you: boolean;
+};
+
+export type Leaderboard = {
+  readonly serverTime: number;
+  readonly week: ContestWeek;
+  /** The week is over: the ranking is final. */
+  readonly final: boolean;
+  /** Ranked players (all 10 boards finished). */
+  readonly players: number;
+  /** Players who opened a board but have not finished all 10. */
+  readonly playing: number;
+  /** At most 100 lines. */
+  readonly ranking: readonly LeaderLine[];
+  /** The logged-in player (null when nobody is). */
+  readonly me: {
+    readonly nickname: string | null;
+    readonly rank: number | null;
+    readonly finished: number;
+    readonly total: number;
+    readonly thinkMs: number;
+  } | null;
+};
+
 export type ContestApi = {
   current(): Promise<ContestCurrent>;
+  /** Weeks that have started, newest first. */
+  weeks(): Promise<readonly PastWeek[]>;
+  leaderboard(week: string): Promise<Leaderboard>;
   myWeek(week: string): Promise<MyWeek>;
   /** Opens the board (counts from now on); opening again gives the board as it is. */
   open(week: string, board: number): Promise<BoardState>;
@@ -131,6 +170,58 @@ export function parseCurrent(body: unknown): ContestCurrent {
     serverTime: num(b.serverTime, 'serverTime'),
     week: parseWeek(b.week),
     next: parseWeek(b.next),
+  };
+}
+
+export function parseWeeks(body: unknown): PastWeek[] {
+  const b = obj(body, 'weeks');
+  if (!Array.isArray(b.weeks)) throw bad('weeks');
+  return b.weeks.map((v: unknown) => {
+    const week = parseWeek(v);
+    if (week === null) throw bad('weeks');
+    return { ...week, final: obj(v, 'week').final === true };
+  });
+}
+
+export function parseLeaderboard(body: unknown): Leaderboard {
+  const b = obj(body, 'leaderboard');
+  const week = parseWeek(b.week);
+  if (week === null || !Array.isArray(b.ranking)) throw bad('leaderboard');
+  const ranking = b.ranking.map((v: unknown): LeaderLine => {
+    const x = obj(v, 'line');
+    let scores: number[] | null = null;
+    if (x.scores !== undefined) {
+      if (!Array.isArray(x.scores)) throw bad('scores');
+      scores = x.scores.map((n: unknown) => num(n, 'score'));
+    }
+    return {
+      rank: num(x.rank, 'rank'),
+      nickname: str(x.nickname, 'nickname'),
+      total: num(x.total, 'total'),
+      thinkMs: num(x.thinkMs, 'thinkMs'),
+      scores,
+      you: x.you === true,
+    };
+  });
+  let me: Leaderboard['me'] = null;
+  if (b.me !== null && b.me !== undefined) {
+    const m = obj(b.me, 'me');
+    me = {
+      nickname: typeof m.nickname === 'string' ? m.nickname : null,
+      rank: m.rank === null ? null : num(m.rank, 'me.rank'),
+      finished: num(m.finished, 'me.finished'),
+      total: num(m.total, 'me.total'),
+      thinkMs: num(m.thinkMs, 'me.thinkMs'),
+    };
+  }
+  return {
+    serverTime: num(b.serverTime, 'serverTime'),
+    week,
+    final: b.final === true,
+    players: num(b.players, 'players'),
+    playing: num(b.playing, 'playing'),
+    ranking,
+    me,
   };
 }
 
@@ -213,6 +304,14 @@ export function contestApi(base: string, fetcher: typeof fetch = fetch): Contest
   return {
     async current() {
       return parseCurrent(await call('/contest/current', 'GET'));
+    },
+    async weeks() {
+      return parseWeeks(await call('/contest/weeks', 'GET'));
+    },
+    async leaderboard(week) {
+      return parseLeaderboard(
+        await call(`/contest/${encodeURIComponent(week)}/leaderboard`, 'GET'),
+      );
     },
     async myWeek(week) {
       return parseMyWeek(await call(`/contest/${encodeURIComponent(week)}/me`, 'GET'));

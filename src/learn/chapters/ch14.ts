@@ -212,8 +212,12 @@ export const CH14: Chapter<Bilingual> = {
           en: 'Thinking time counts on your turns only and breaks ties. Leave the page or switch apps and the cards are hidden and the clock stops until you press **Continue**',
         },
         {
-          th: 'จบมือเห็นแค่ trick ที่ได้และแต้ม ส่วนเฉลยและตารางอันดับเปิดเมื่อจบสัปดาห์',
-          en: 'At the end of a board you see only your tricks and score; answers and the leaderboard come when the week is over',
+          th: 'จบมือเห็นแค่ trick ที่ได้และแต้ม ส่วนเฉลยเปิดเมื่อจบสัปดาห์',
+          en: 'At the end of a board you see only your tricks and score; the answers come when the week is over',
+        },
+        {
+          th: '**ดูตารางอันดับ** (ในหน้าการแข่ง) ดูได้โดยไม่ต้องเข้าสู่ระบบ: ติดอันดับเมื่อจบครบ 10 มือ แต้มรวมมากกว่าอยู่บน เท่ากันดูเวลาคิดรวมที่น้อยกว่า ระหว่างสัปดาห์อันดับยังเปลี่ยนได้ จบสัปดาห์แล้วเป็นผลสุดท้าย และแตะแถวเพื่อดูแต้มรายมือ เลือกดูสัปดาห์ก่อน ๆ ได้',
+          en: '**See the leaderboard** (on the contest page) works without logging in: players are ranked once they finish all 10 boards, highest total first, ties going to the shorter thinking time. Ranks can change during the week; once it is over the results are final and a tap on a line shows its board scores. Earlier weeks can be picked too.',
         },
       ],
     },
