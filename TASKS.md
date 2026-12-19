@@ -1374,3 +1374,33 @@ e2e 26.2 ผ่านทั้ง desktop + มือถือ, check ทั้�
 > **สถานะ (2026-12-18, deploy):** ผู้ใช้สั่ง "merge เเล้ว deploy" — deploy bridge-api M5 + migration ก่อน (ตรวจของจริงผ่าน) แล้ว merge `feature/account-sync`
 > เข้า `main` + push (`998cb76`), Pages deploy ภายใน ~1 นาที (bundle ใหม่มี `/trainer/data`, `/privacy` มีข้อความเรื่องตั้งค่า + ความคืบหน้าคู่มือ);
 > e2e `smoke` + `acceptance` กับ `E2E_BASE_URL=https://bridge-trainer.1cu.dev` 14 ข้อผ่าน (ข้าม 2) — การซิงก์กับบัญชี Google จริงให้ผู้ใช้ลองในเบราว์เซอร์
+
+## M45 — การแข่งรายสัปดาห์: สคริปต์สร้าง + คัดชุดไพ่
+
+> ที่มา (2026-12-19): ผู้ใช้สั่ง "เริ่มการแข่งรายสัปดาห์เลย" (ขั้น 4 ของแผน backend — `BACKEND_PLAN.md` ข้อ 2.3) และ "โอเคเริ่มได้" กับเกณฑ์คัดมือที่เสนอ
+> ผู้ใช้เลือก: ชุดไพ่**สร้างด้วยสคริปต์ในเครื่องล่วงหน้าหลายสัปดาห์** → ไฟล์ SQL → อัปขึ้น D1 ของ bridge-api เมื่อผู้ใช้สั่ง (รูปแบบ: bridge-api SPEC §5.2, M7)
+> · branch `feature/contest-deal-set`
+
+- [x] **45.1** สัดส่วนต่อสัปดาห์ 10 มือ: slam 1–2 · game 5–6 · partscore 2–3 (สุ่มในช่วง, เรียงมือแบบสุ่ม); vul ต่อมือสุ่ม (none / ns), คนแจกสุ่ม
+- [x] **45.2** หามือด้วย pipeline เดิม (`bidBoard`: SAYC, ไม่มี rule fallback, South เล่น, ไม่มี double) + contract ต้องทำได้ตาม double-dummy (West เปิดนำ)
+- [x] **45.3** **ต้องเล่นถึงจะได้:** ตัดมือที่ "ไล่กินใบใหญ่" ก็ทำได้ — เล่นจำลองทั้งมือ: ฝั่ง NS ใช้กติกาง่าย ๆ (ดึง trump ด้วยใบใหญ่สุด, กินใบที่ใหญ่สุดที่เหลือ,
+      ตามด้วยใบต่ำสุด / ชนะด้วยใบต่ำสุดที่ชนะได้), ฝั่งป้องกันคือบอทจริงของเกม (`chooseCard`) → ได้ trick ≥ contract = ง่ายเกิน ไม่เอา
+- [x] **45.4** `pnpm contest:deals --from <วันจันทร์> --weeks <n> [--seed <n>] [--out <ไฟล์>]` → ไฟล์ SQL (`INSERT` ล้วน) ใน `contest-sets/` (อยู่ใน `.gitignore`
+      — **ชุดไพ่ห้ามเข้า git**: repo เปิดบน GitHub) ไม่เขียนทับไฟล์เดิม; ตรวจทุกมือก่อนเขียน (การประมูลจบที่ contract, South, ไม่มี double); สรุปต่อสัปดาห์ไม่บอกไพ่
+- [x] **45.5** test: สัดส่วน, กติกาของผู้เล่นจำลอง (มือที่ไล่ใบใหญ่ได้ / ไม่ได้), มือที่สร้างผ่านเกณฑ์ทุกข้อ, SQL ตรงรูปแบบ bridge-api, `--seed` เดิมได้ชุดเดิม
+- [x] **45.6** เอกสาร: SPEC (ส่วนการแข่ง + โครงสร้าง repo), README (วิธีสร้าง / อัปชุดไพ่)
+
+**เสร็จเมื่อ:** check ทั้งหมดผ่าน, สร้างชุดจริงได้ (วัดเวลาต่อสัปดาห์), ไฟล์ที่ได้ใส่ใน D1 ในเครื่องของ bridge-api แล้ว `/contest/current` บอกว่าสัปดาห์พร้อม
+— อัปขึ้น D1 จริงเมื่อผู้ใช้สั่ง
+
+> **สถานะ (2026-12-19):** M45 เสร็จ — `src/contest/dealSet.ts` (`weekKinds`, `naiveCard` / `naiveTricks` คนเล่นที่ไล่ใบใหญ่ vs บอทจริง, `findBoard`, `generateWeek`,
+> `checkBoard`, `weekSql`, `weekIds`), `scripts/contest-deals.ts` (`pnpm contest:deals`), `contest-sets/` ใน `.gitignore`, `scripts/**/*.ts` ใน `tsconfig.node.json` — ดู DECISIONS M45
+> test: `src/contest/dealSet.test.ts` 24 ข้อ (สัดส่วน 200 seed, ชนิด contract, กติกาคนเล่นจำลอง 5 ข้อ, ไม่เกิน DD, หามือทั้งสามชนิดผ่านเกณฑ์, SQL ตรงรูปแบบ, seed เดิมได้ชุดเดิม,
+> ปฏิเสธ id / จำนวน / มือที่ API ไม่รับ) — `pnpm test` 950 ข้อผ่าน, lint / typecheck / format ผ่าน; e2e รอบแรก 195 ผ่าน + fail 1 ข้อ (ไม่ได้เก็บชื่อข้อไว้ —
+> งานนี้ไม่แตะ UI) รันซ้ำ 196 ผ่าน (ข้าม 2) exit 0
+> ของจริง: `pnpm contest:deals --from 2026-12-14 --weeks 8` (ไม่มี seed) 8 สัปดาห์ใน ~8 วินาที (~1 วินาที / สัปดาห์), ทุกสัปดาห์สัดส่วนถูก;
+> ใส่ไฟล์ใน D1 ในเครื่องของ bridge-api (`--local`) ได้ 88 คำสั่ง → `pnpm dev` + `curl /contest/current` ได้ `week` `2026-12-14` + `next` `2026-12-21` (ทุกมือผ่าน
+> `parseBoard` ของ API), อัปไฟล์เดิมซ้ำ → `UNIQUE constraint failed` ไม่ทับ; ไฟล์ซ้ำ / `--from` ที่ไม่ใช่วันจันทร์ → exit 1; ไฟล์ทดลองลบแล้ว (ไม่เคยอยู่ใน repo)
+>
+> **ส่งต่อ:** ชุดจริงยังไม่ได้สร้าง / อัป — สร้างใกล้วันเริ่มแล้วอัปเมื่อผู้ใช้สั่ง (ต้อง deploy bridge-api M7 + migration `0003` ก่อน)
+> · contract ออก 3NT / 4♠ / 6NT บ่อย (นิสัยของ bidder) — ถ้าอยากหลากหลายกว่านี้ต้องเพิ่มเงื่อนไข strain · หน้าการแข่งใน Trainer ยังไม่มี (milestone ถัดไป)

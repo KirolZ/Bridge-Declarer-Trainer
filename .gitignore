@@ -14,3 +14,6 @@ bridge-trainer-deploy.tar.gz
 
 # DDS source fetched by scripts/build-dds.sh
 .cache/
+
+# contest deal sets (pnpm contest:deals) — secret boards, never committed
+contest-sets/

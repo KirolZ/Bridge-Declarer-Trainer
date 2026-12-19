@@ -56,6 +56,15 @@ build ใหม่เฉพาะตอนจะเปลี่ยนเวอ�
 pnpm build:dds
 ```
 
+## ชุดไพ่การแข่งรายสัปดาห์
+
+```sh
+pnpm contest:deals --from 2026-12-21 --weeks 8     # → contest-sets/2026-12-21_8w.sql (SPEC §7.9)
+```
+
+ไฟล์นี้คือเฉลยของการแข่ง — `contest-sets/` อยู่ใน `.gitignore` ห้าม commit / แชร์ · อัปขึ้น D1 (เจ้าของเท่านั้น) จาก repo `bridge-api`:
+`pnpm exec wrangler d1 execute bridge-api --remote --file <ไฟล์>` (ลองก่อนด้วย `--local`) — สัปดาห์ที่มีอยู่แล้วจะ fail ไม่ถูกทับ
+
 ## Build
 
 ```sh

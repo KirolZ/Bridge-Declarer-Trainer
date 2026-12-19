@@ -10,6 +10,7 @@
     "src/**/*.test.ts",
     "src/**/*.test.tsx",
     "bench",
+    "scripts/**/*.ts",
     "e2e",
     "vite.config.ts",
     "vitest.config.ts"
