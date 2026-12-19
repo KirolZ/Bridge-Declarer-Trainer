@@ -14,3 +14,11 @@ export function contestDate(ms: number, language: string, withTime = false): str
     ...(withTime ? { hour: '2-digit', minute: '2-digit' } : {}),
   }).format(ms);
 }
+
+/** The leaderboard of `week` (null: the newest week). */
+export const leaderboardPath = (week: string | null) =>
+  week === null ? '/contest/leaderboard' : `/contest/leaderboard/${week}`;
+
+/** The answers of a week that is over, or of one of its boards. */
+export const answersPath = (week: string, board?: number) =>
+  board === undefined ? `/contest/answers/${week}` : `/contest/answers/${week}/${board}`;

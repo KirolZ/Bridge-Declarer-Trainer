@@ -14,7 +14,7 @@ import type { SyncStatus } from '../game/accountSync';
 import { createAccountSync } from '../game/accountSync';
 import type { ContestApi } from '../game/contest';
 import { contestApi } from '../game/contest';
-import type { PlayStoreState } from '../game/playStore';
+import type { PlayStore, PlayStoreState } from '../game/playStore';
 import { createPlayStore, handPath } from '../game/playStore';
 import type { LearnState, SettingsState, StatsState } from '../game/saved';
 import { createLearnStore, createSettingsStore, createStatsStore } from '../game/saved';
@@ -63,6 +63,28 @@ settingsStore.subscribe(({ settings }, prev) => {
 });
 
 watchHandResults(gameStore, (result) => statsStore.getState().record(result));
+
+/**
+ * A store for practice outside the game (a contest board's answers, M48): it follows the speed and
+ * study-mode settings like the game's, but never reaches the stats. Call `dispose` when done.
+ */
+export function practiceStore(): { store: PlayStore; dispose: () => void } {
+  const settings = settingsStore.getState().settings;
+  const store = createPlayStore({ solver: getSolver(), pace: BOT_PACE[botSpeedOf(settings)] });
+  store.getState().setStudyMode(settings.studyMode);
+  const unsubscribe = settingsStore.subscribe(({ settings: now }, prev) => {
+    const speed = botSpeedOf(now);
+    if (speed !== botSpeedOf(prev.settings)) store.getState().setPace(BOT_PACE[speed]);
+    if (now.studyMode !== store.getState().studyMode) store.getState().setStudyMode(now.studyMode);
+  });
+  return {
+    store,
+    dispose: () => {
+      unsubscribe();
+      store.getState().leave();
+    },
+  };
+}
 
 // Another tab changed settings or stats.
 if (typeof window !== 'undefined') {

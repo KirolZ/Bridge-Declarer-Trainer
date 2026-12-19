@@ -331,7 +331,8 @@ test('plays a board through: no practice tools, each card saved, the server’s 
   await result.getByRole('button', { name: 'มือ 2 →' }).click();
   await expect(page).toHaveURL(new RegExp(`#/contest/${WEEK}/2$`));
   await expect(page.getByTestId('contract')).toContainText('3♥');
-  await page.getByRole('link', { name: 'กลับ' }).click();
+  // Exact: the closing result of board 1 has "กลับหน้าการแข่ง" for a moment.
+  await page.getByRole('link', { name: 'กลับ', exact: true }).click();
   await expect(boardRow(page, 1)).toHaveAttribute('data-status', 'done');
   await expect(boardRow(page, 2)).toHaveAttribute('data-status', 'playing');
   await expect(page.getByTestId('contest-total')).toHaveText(

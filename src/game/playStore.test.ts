@@ -326,6 +326,41 @@ describe('play store', () => {
   });
 });
 
+describe('a finished contest board (M48)', () => {
+  it('opens played out, reviews from the lead and restarts from the very start', async () => {
+    const { solver } = ddsSolver();
+    const played = createPlayStore({ solver, pace: NO_PACE });
+    const setup = hand(21, { level: 3, strain: 'NT', declarer: 'S' });
+    played.getState().startHand(setup);
+    await playOut(played, (legal) => legal[0]!);
+    const cards = played.getState().play!.plays.map((p) => p.card);
+
+    const store = createPlayStore({ solver, pace: NO_PACE });
+    store.getState().showPlayed(setup, cards);
+    const state = store.getState();
+    expect(state.play!.plays.map((p) => p.card)).toEqual(cards);
+    expect(isHandOver(state)).toBe(true);
+    expect(state.startPlays).toBe(0);
+    expect(tricksWon(state.play!).NS).toBe(tricksWon(played.getState().play!).NS);
+
+    // The review needs the lead and every player card: all of them can be fetched.
+    expect(await store.getState().completeReview()).toBe(true);
+    const review = reviewHand(store.getState().play!, store.getState().analyses, null);
+    expect(review.complete).toBe(true);
+    expect(review.ddTricks).toBe(
+      dds.solve({ hands: setup.deal, trump: 'NT', trick: [], toPlay: 'W' }),
+    );
+
+    // Restart goes back to before the opening lead (which the bot then plays again).
+    store.getState().restart();
+    await until(() => store.getState().play!.plays.length === 1);
+    expect(store.getState().play!.plays[0]!.card).toEqual(cards[0]);
+    // Rewinding into the middle works too.
+    store.getState().showPlayed(setup, cards);
+    expect(store.getState().rewindTo(8)).toBe(true);
+  });
+});
+
 describe('practice tools (M9)', () => {
   const bestOf = (lines: readonly CardAnalysis[]) => Math.max(...lines.map((l) => l.nsTricks));
   const bestCard = (play: PlayState) => {

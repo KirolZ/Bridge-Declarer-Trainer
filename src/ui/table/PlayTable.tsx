@@ -133,9 +133,11 @@ type PlayTableProps = {
   store?: PlayStore;
   /** Set in the contest: no practice tools, no review. */
   contest?: ContestTable;
+  /** Where the back arrow goes outside the contest (default: home) — the answers of a board. */
+  backTo?: string;
 };
 
-export function PlayTable({ store = gameStore, contest }: PlayTableProps) {
+export function PlayTable({ store = gameStore, contest, backTo }: PlayTableProps) {
   const state = useStore(store, (s: PlayStoreState) => s);
   const t = useT();
   const practice = contest === undefined;
@@ -190,7 +192,8 @@ export function PlayTable({ store = gameStore, contest }: PlayTableProps) {
     }
     let live = true;
     setReviewFailed(false);
-    void gameStore
+    // The store on the table (the game's, or a contest board's answers — M48).
+    void store
       .getState()
       .completeReview()
       .then((ok) => {
@@ -345,7 +348,7 @@ export function PlayTable({ store = gameStore, contest }: PlayTableProps) {
         won={won}
         trickNumber={trickNumber}
         totalTricks={total}
-        backTo={contest?.backTo}
+        backTo={contest?.backTo ?? backTo}
         actions={
           practice && (
             <ActionBar

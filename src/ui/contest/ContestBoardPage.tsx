@@ -18,8 +18,8 @@ import { getSolver } from '../../worker';
 import { contest, settingsStore, useT } from '../gameStore';
 import { PlayTable } from '../table/PlayTable';
 import { ScoreExplain } from '../table/ResultPanel';
-import { signedScore } from './format';
-import { LeaderboardLink } from './LeaderboardLink';
+import { answersPath, leaderboardPath, signedScore } from './format';
+import { GoldLink } from './GoldLink';
 
 const BUTTON =
   'rounded-lg bg-white/10 px-4 py-2 hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:outline-none';
@@ -104,7 +104,12 @@ function ContestResult({ week, state }: { week: string; state: BoardState }) {
           <Link to="/contest" className={BUTTON}>
             {c.backToContest}
           </Link>
-          <LeaderboardLink week={week} testId="contest-result-leaderboard" />
+          <GoldLink
+            to={leaderboardPath(week)}
+            icon="🏆"
+            label={t.leaderboard.open}
+            testId="contest-result-leaderboard"
+          />
           {next !== null && (
             <button
               type="button"
@@ -313,6 +318,15 @@ function BoardView({ api, week, board }: { api: ContestApi; week: string; board:
           <Link to="/contest" className={BUTTON}>
             {c.backToContest}
           </Link>
+          {/* A closed week is over (or not started — the answers page says so). */}
+          {failure.code === 'contest_closed' && (
+            <GoldLink
+              to={answersPath(week)}
+              icon="📖"
+              label={t.answers.open}
+              testId="contest-board-answers"
+            />
+          )}
           {retry && (
             <button type="button" onClick={reload} className={PRIMARY}>
               {t.common.retry}

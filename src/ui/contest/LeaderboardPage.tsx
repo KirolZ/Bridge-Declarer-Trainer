@@ -8,7 +8,8 @@ import type { Leaderboard, LeaderLine, PastWeek } from '../../game/contest';
 import { clockText } from '../../game/contest';
 import { accountStore, contest, useAccount, useLanguage, useT } from '../gameStore';
 import { PageHeader } from '../pages/PageHeader';
-import { contestDate, signedScore } from './format';
+import { GoldLink } from './GoldLink';
+import { answersPath, contestDate, signedScore } from './format';
 
 const CARD = 'flex flex-col gap-3 rounded-2xl bg-black/25 p-4';
 const BUTTON =
@@ -239,6 +240,15 @@ function WeekBoard({ week, weeks }: { week: string; weeks: readonly PastWeek[] }
           <p className="text-sm text-white/75" data-testid="leaderboard-counts">
             {l.counts(board.data.players, board.data.playing)}
           </p>
+          {board.data.final && (
+            <GoldLink
+              to={answersPath(week)}
+              icon="📖"
+              label={t.answers.open}
+              wide
+              testId="leaderboard-answers"
+            />
+          )}
           <Yours board={board.data} />
           <Ranking board={board.data} />
           <p className="text-xs text-white/60">{l.rule}</p>

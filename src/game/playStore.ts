@@ -132,6 +132,11 @@ export type PlayStoreState = {
 
   /** Starts playing `hand` from the opening lead (or from `hand.leader` / `hand.plays`). */
   startHand(hand: HandSetup): void;
+  /**
+   * Shows `hand` played out with `cards` (a finished contest board, M48): the hand is over, yet
+   * restart and rewinds go back as far as the opening lead, as if it had been played here.
+   */
+  showPlayed(hand: HandSetup, cards: readonly Card[]): void;
   /** The player plays `card` from South or North. False (and no change) if not allowed now. */
   playCard(card: Card): boolean;
   /** Shows the best cards for the player's turn. False if not the player's turn. */
@@ -453,6 +458,11 @@ export function createPlayStore(options: PlayStoreOptions) {
           handSerial: get().handSerial + 1,
         });
         void step(g);
+      },
+
+      showPlayed(hand, cards) {
+        get().startHand({ ...hand, plays: cards });
+        set({ startPlays: 0 });
       },
 
       playCard(card) {

@@ -22,6 +22,7 @@ import {
   contestApi,
   parseBoardState,
   parseCurrent,
+  parseAnswers,
   parseLeaderboard,
   parseWeeks,
   parseMyWeek,
@@ -165,6 +166,7 @@ function fakeServer(start: readonly Card[] = []) {
     current: () => Promise.reject(new Error('unused')),
     weeks: () => Promise.reject(new Error('unused')),
     leaderboard: () => Promise.reject(new Error('unused')),
+    answers: () => Promise.reject(new Error('unused')),
     myWeek: () => Promise.reject(new Error('unused')),
     open: () => Promise.reject(new Error('unused')),
     plays(_week, _board, body) {
@@ -340,5 +342,49 @@ describe('leaderboard answers', () => {
     expect(() =>
       parseLeaderboard({ serverTime: 5, week, final: true, players: 1, playing: 0, ranking: [{}] }),
     ).toThrow();
+  });
+});
+
+describe('answers', () => {
+  const week = { id: '2026-12-21', startsAt: 1, endsAt: 2, boards: 10 };
+  const deal = encodeDeal(dealRandom(mulberry32(3)));
+  const tricks = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0];
+  const board = {
+    board: 1,
+    deal,
+    dealer: 'S',
+    vul: 'ns',
+    auction: '1N-P-3N-P-P-P',
+    contract: '3N',
+    results: { players: 3, made: 2, tricks, average: 260 },
+  };
+
+  it('reads the boards, everybody’s results and the player’s own cards', () => {
+    const answers = parseAnswers({
+      serverTime: 5,
+      week,
+      boards: [
+        { ...board, mine: { cards: ['SA', 'H2'], result: { tricks: 9, score: 600 } } },
+        { ...board, board: 2, mine: null },
+      ],
+    });
+    const [first, second] = answers.boards;
+    expect(first!.hand.contract).toEqual({ level: 3, strain: 'NT', declarer: 'S' });
+    expect(first!.hand.vulnerability).toBe('ns');
+    expect(first!.hand.auction.dealer).toBe('S');
+    expect(encodeDeal(first!.hand.deal)).toBe(deal);
+    expect(first!.results).toEqual({ players: 3, made: 2, tricks, average: 260 });
+    expect(first!.mine?.cards.map(cardCode)).toEqual(['SA', 'H2']);
+    expect(first!.mine?.result).toEqual({ tricks: 9, score: 600 });
+    expect(second!.mine).toBeNull();
+  });
+
+  it('refuses a broken answer', () => {
+    expect(() => parseAnswers({ serverTime: 5, week, boards: [{ ...board, deal: 'x' }] })).toThrow(
+      ContestError,
+    );
+    expect(() =>
+      parseAnswers({ serverTime: 5, week, boards: [{ ...board, results: { tricks: [1] } }] }),
+    ).toThrow(ContestError);
   });
 });

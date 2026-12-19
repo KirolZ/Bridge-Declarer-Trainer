@@ -15,6 +15,7 @@ import { PlayPage } from './pages/PlayPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { StatsPage } from './pages/StatsPage';
 import { ContestBoardPage } from './contest/ContestBoardPage';
+import { AnswerBoardPage, AnswersPage } from './contest/AnswersPage';
 import { ContestPage } from './contest/ContestPage';
 import { LeaderboardPage } from './contest/LeaderboardPage';
 
@@ -27,6 +28,8 @@ const router = createHashRouter([
   { path: '/contest', element: <ContestPage /> },
   { path: '/contest/leaderboard', element: <LeaderboardPage /> },
   { path: '/contest/leaderboard/:week', element: <LeaderboardPage /> },
+  { path: '/contest/answers/:week', element: <AnswersPage /> },
+  { path: '/contest/answers/:week/:board', element: <AnswerBoardPage /> },
   { path: '/contest/:week/:board', element: <ContestBoardPage /> },
   { path: '/learn', element: <LearnPage /> },
   { path: '/learn/glossary', element: <GlossaryPage /> },

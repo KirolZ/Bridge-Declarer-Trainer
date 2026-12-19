@@ -219,6 +219,10 @@ export const CH14: Chapter<Bilingual> = {
           th: '**ดูตารางอันดับ** (ในหน้าการแข่ง) ดูได้โดยไม่ต้องเข้าสู่ระบบ: ติดอันดับเมื่อจบครบ 10 มือ แต้มรวมมากกว่าอยู่บน เท่ากันดูเวลาคิดรวมที่น้อยกว่า ระหว่างสัปดาห์อันดับยังเปลี่ยนได้ จบสัปดาห์แล้วเป็นผลสุดท้าย และแตะแถวเพื่อดูแต้มรายมือ เลือกดูสัปดาห์ก่อน ๆ ได้',
           en: '**See the leaderboard** (on the contest page) works without logging in: players are ranked once they finish all 10 boards, highest total first, ties going to the shorter thinking time. Ranks can change during the week; once it is over the results are final and a tap on a line shows its board scores. Earlier weeks can be picked too.',
         },
+        {
+          th: '**ดูเฉลย** (ในตารางอันดับของสัปดาห์ที่จบแล้ว และในหน้าการแข่ง) เปิดเมื่อจบสัปดาห์ ดูได้โดยไม่ต้องเข้าสู่ระบบ: ทั้ง 10 มือพร้อมผลของทุกคน (ทำได้กี่คน แต้มเฉลี่ย จำนวนคนตาม trick ที่ได้) — **ดูการเล่นของคุณ** เปิดมือที่คุณเล่นจบที่หน้าสรุปผลแบบปกติ (การวิเคราะห์ ดูย้อนหลังเห็นทั้ง 4 มือ เล่นมือนี้ใหม่) และ **เล่นฝึก** เปิดมือนั้นแบบเล่นปกติ — ทั้งหมดไม่นับอันดับ',
+          en: '**See the answers** (on the leaderboard of a week that is over, and on the contest page) opens when the week is over, without logging in: all 10 boards with everyone’s results (how many made it, the average score, players by tricks taken). **Review your play** opens a board you finished at the usual summary (the analysis, the replay with all four hands, playing it again), and **Practise** opens the board as an ordinary hand — none of it is ranked.',
+        },
       ],
     },
     { kind: 'h', text: { th: 'แจ้งปัญหา / ข้อเสนอแนะ', en: 'Report a bug / feedback' } },

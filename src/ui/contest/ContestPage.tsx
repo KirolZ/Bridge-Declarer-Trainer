@@ -4,13 +4,13 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import type { ContestCurrent, MyWeek, WeekBoard } from '../../game/contest';
+import type { ContestCurrent, MyWeek, PastWeek, WeekBoard } from '../../game/contest';
 import { clockText, splitDuration } from '../../game/contest';
 import type { Messages } from '../../i18n';
 import { accountStore, contest, useAccount, useLanguage, useT } from '../gameStore';
 import { PageHeader } from '../pages/PageHeader';
-import { LeaderboardLink } from './LeaderboardLink';
-import { contestDate, signedScore } from './format';
+import { GoldLink } from './GoldLink';
+import { answersPath, contestDate, leaderboardPath, signedScore } from './format';
 import { NicknameForm } from './NicknameForm';
 
 const CARD = 'flex flex-col gap-3 rounded-2xl bg-black/25 p-4';
@@ -259,10 +259,21 @@ export function ContestPage() {
     load();
   }, [load]);
 
+  // The newest week that is over: its answers (M48). Nothing shows when this fails.
+  const [lastWeek, setLastWeek] = useState<PastWeek | null>(null);
+  useEffect(() => {
+    contest?.weeks().then(
+      (weeks) => setLastWeek(weeks.find((w) => w.final) ?? null),
+      () => setLastWeek(null),
+    );
+  }, []);
+
   const offset = current.state === 'ready' ? current.offset : 0;
   const now = useServerNow(offset, 30_000);
   const week = current.state === 'ready' ? current.data.week : null;
   const over = week !== null && now >= week.endsAt;
+  // This week once it is over (while the page is open), otherwise the last one that is.
+  const answersWeek = over ? week : lastWeek;
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-4 px-4 pb-10">
@@ -300,7 +311,13 @@ export function ContestPage() {
               </p>
             )}
             {/* The newest week that has been played, if any. */}
-            <LeaderboardLink week={null} wide testId="contest-leaderboard" />
+            <GoldLink
+              to={leaderboardPath(null)}
+              icon="🏆"
+              label={t.leaderboard.open}
+              wide
+              testId="contest-leaderboard"
+            />
           </>
         )}
         {week !== null && (
@@ -311,7 +328,13 @@ export function ContestPage() {
                 {over ? c.ended : c.timeLeft(timeLeftText(c, week.endsAt - now))}
               </p>
             </div>
-            <LeaderboardLink week={week.id} wide testId="contest-leaderboard" />
+            <GoldLink
+              to={leaderboardPath(week.id)}
+              icon="🏆"
+              label={t.leaderboard.open}
+              wide
+              testId="contest-leaderboard"
+            />
             {over ? (
               <button type="button" onClick={load} className={`${BUTTON} self-start`}>
                 {c.reload}
@@ -322,6 +345,17 @@ export function ContestPage() {
           </>
         )}
       </section>
+      {answersWeek !== null && (
+        <section className={CARD} aria-label={t.answers.title}>
+          <GoldLink
+            to={answersPath(answersWeek.id)}
+            icon="📖"
+            label={t.answers.openWeek(contestDate(answersWeek.startsAt, language))}
+            wide
+            testId="contest-answers"
+          />
+        </section>
+      )}
     </main>
   );
 }

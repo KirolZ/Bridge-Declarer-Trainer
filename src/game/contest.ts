@@ -4,7 +4,7 @@
 // once shown can never be taken back by closing the page. The server checks every card and works
 // out tricks and score; there is no claim and no analysis during the week.
 
-import type { Card, PlayState } from '../engine';
+import type { Auction, Card, PlayState } from '../engine';
 import {
   cardCode,
   decodeAuction,
@@ -121,11 +121,38 @@ export type Leaderboard = {
   } | null;
 };
 
+/** How everybody did on a board (finished boards only). */
+export type BoardResults = {
+  readonly players: number;
+  readonly made: number;
+  /** `tricks[n]` = players who took n tricks (0–13). */
+  readonly tricks: readonly number[];
+  /** Mean score, rounded. */
+  readonly average: number;
+};
+
+/** A board of a week that is over (bridge-api SPEC §5.6). */
+export type AnswerBoard = {
+  readonly board: number;
+  readonly hand: HandSetup & { readonly auction: Auction };
+  readonly results: BoardResults;
+  /** The logged-in player's cards (all of the hand's so far) and result; null if not opened. */
+  readonly mine: { readonly cards: readonly Card[]; readonly result: BoardResult | null } | null;
+};
+
+export type WeekAnswers = {
+  readonly serverTime: number;
+  readonly week: ContestWeek;
+  readonly boards: readonly AnswerBoard[];
+};
+
 export type ContestApi = {
   current(): Promise<ContestCurrent>;
   /** Weeks that have started, newest first. */
   weeks(): Promise<readonly PastWeek[]>;
   leaderboard(week: string): Promise<Leaderboard>;
+  /** The answers of a week that is over (`week_not_over` before). */
+  answers(week: string): Promise<WeekAnswers>;
   myWeek(week: string): Promise<MyWeek>;
   /** Opens the board (counts from now on); opening again gives the board as it is. */
   open(week: string, board: number): Promise<BoardState>;
@@ -225,6 +252,34 @@ export function parseLeaderboard(body: unknown): Leaderboard {
   };
 }
 
+export function parseAnswers(body: unknown): WeekAnswers {
+  const b = obj(body, 'answers');
+  const week = parseWeek(b.week);
+  if (week === null || !Array.isArray(b.boards)) throw bad('answers');
+  const boards = b.boards.map((v: unknown): AnswerBoard => {
+    const x = obj(v, 'board');
+    const r = obj(x.results, 'results');
+    if (!Array.isArray(r.tricks) || r.tricks.length !== 14) throw bad('results');
+    let mine: AnswerBoard['mine'] = null;
+    if (x.mine !== null && x.mine !== undefined) {
+      const m = obj(x.mine, 'mine');
+      mine = { cards: parseCards(m.cards), result: parseResult(m.result) };
+    }
+    return {
+      board: num(x.board, 'board'),
+      hand: parseHand(x),
+      results: {
+        players: num(r.players, 'players'),
+        made: num(r.made, 'made'),
+        tricks: r.tricks.map((n: unknown) => num(n, 'tricks')),
+        average: num(r.average, 'average'),
+      },
+      mine,
+    };
+  });
+  return { serverTime: num(b.serverTime, 'serverTime'), week, boards };
+}
+
 export function parseMyWeek(body: unknown): MyWeek {
   const b = obj(body, 'me');
   if (!Array.isArray(b.boards)) throw bad('boards');
@@ -248,23 +303,32 @@ export function parseMyWeek(body: unknown): MyWeek {
   };
 }
 
-export function parseBoardState(body: unknown): BoardState {
-  const b = obj(body, 'state');
+/** The board of an answer: deal, contract, vulnerability and auction. */
+function parseHand(b: Record<string, unknown>): HandSetup & { readonly auction: Auction } {
   const deal = decodeDeal(str(b.deal, 'deal'));
   const contract = decodeContract(str(b.contract, 'contract'));
   const auction = decodeAuction(str(b.dealer, 'dealer'), str(b.auction, 'auction'));
   const vul = b.vul;
   if (!deal || !contract || !auction || (vul !== 'none' && vul !== 'ns')) throw bad('board');
-  if (!Array.isArray(b.cards)) throw bad('cards');
-  let plays: Card[];
+  return { deal, contract, vulnerability: vul, auction };
+}
+
+function parseCards(v: unknown): Card[] {
+  if (!Array.isArray(v)) throw bad('cards');
   try {
-    plays = b.cards.map((c: unknown) => parseCardCode(str(c, 'card')));
+    return v.map((c: unknown) => parseCardCode(str(c, 'card')));
   } catch {
     throw bad('cards');
   }
+}
+
+export function parseBoardState(body: unknown): BoardState {
+  const b = obj(body, 'state');
+  const hand = parseHand(b);
+  const plays = parseCards(b.cards);
   return {
     board: num(b.board, 'board'),
-    hand: { deal, contract, vulnerability: vul, auction, plays },
+    hand: { ...hand, plays },
     thinkMs: num(b.thinkMs, 'thinkMs'),
     result: parseResult(b.result),
   };
@@ -312,6 +376,9 @@ export function contestApi(base: string, fetcher: typeof fetch = fetch): Contest
       return parseLeaderboard(
         await call(`/contest/${encodeURIComponent(week)}/leaderboard`, 'GET'),
       );
+    },
+    async answers(week) {
+      return parseAnswers(await call(`/contest/${encodeURIComponent(week)}/answers`, 'GET'));
     },
     async myWeek(week) {
       return parseMyWeek(await call(`/contest/${encodeURIComponent(week)}/me`, 'GET'));

@@ -130,6 +130,7 @@ test('shows this week live to anyone, from the contest page', async ({ page }) =
   await expect(page.getByTestId('leaderboard-counts')).toHaveText(
     'ติดอันดับ 4 คน · กำลังเล่น 2 คน',
   );
+  await expect(page.getByTestId('leaderboard-answers')).toHaveCount(0);
   await expect(rows(page)).toHaveCount(4);
   await expect(rows(page).first()).toContainText('Bravo');
   await expect(rows(page).first()).toContainText('+3360');
@@ -168,6 +169,11 @@ test('a past week is final, and a line opens its board scores', async ({ page })
   await page.getByTestId('leaderboard-week').selectOption(LAST);
   await expect(page).toHaveURL(new RegExp(`#/contest/leaderboard/${LAST}$`));
   await expect(page.getByTestId('leaderboard-status')).toHaveText('ผลสุดท้าย');
+  // A week that is over has its answers (M48); one on now does not.
+  await expect(page.getByTestId('leaderboard-answers')).toHaveAttribute(
+    'href',
+    `#/contest/answers/${LAST}`,
+  );
 
   const name = page.getByRole('button', { name: 'Alpha' });
   await expect(name).toHaveAttribute('aria-expanded', 'false');
