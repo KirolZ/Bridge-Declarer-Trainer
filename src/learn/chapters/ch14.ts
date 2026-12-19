@@ -184,9 +184,38 @@ export const CH14: Chapter<Bilingual> = {
     {
       kind: 'p',
       text: {
-        th: 'ไม่ต้องเข้าสู่ระบบก็เล่นได้ทุกอย่าง ถ้าอยากให้การตั้งค่าตามไปเครื่องอื่น (และสำหรับตารางอันดับที่กำลังจะมา) ไปที่ส่วน**บัญชี**ท้ายหน้าตั้งค่า แล้วกด**เข้าสู่ระบบด้วย Google** ในส่วนเดียวกันมีปุ่ม**ออกจากระบบ** ปุ่ม**ลบบัญชี** (กดสองครั้ง) และลิงก์นโยบายความเป็นส่วนตัว เข้าสู่ระบบแล้วการตั้งค่าและความคืบหน้าคู่มือผูกกับบัญชี: เข้าสู่ระบบที่เครื่องไหนก็ได้ค่าของบัญชี (ใช้แทนค่าในเครื่องนั้น) ส่วนบทที่อ่านและแบบฝึกที่ผ่านรวมจากทุกเครื่อง ออกจากระบบแล้วค่าในเครื่องคงเดิม สถิติยังเก็บในเบราว์เซอร์นี้เท่านั้น',
-        en: "You can play everything without logging in. To have your settings follow you to other devices (and for the leaderboard that is coming), go to **Account** at the bottom of Settings and press **Log in with Google**. The same part has **Log out**, **Delete account** (press twice) and the privacy policy. Logged in, your settings and guide progress are tied to the account: on any device you log in on you get the account's settings (in place of that device's), and chapters read and exercises passed add up from every device. Logging out keeps what is on the device. Stats stay in this browser only.",
+        th: 'ไม่ต้องเข้าสู่ระบบก็เล่นได้ทุกอย่าง ถ้าอยากให้การตั้งค่าตามไปเครื่องอื่น หรืออยากเข้าแข่งรายสัปดาห์ ไปที่ส่วน**บัญชี**ท้ายหน้าตั้งค่า แล้วกด**เข้าสู่ระบบด้วย Google** ในส่วนเดียวกันมีปุ่ม**ออกจากระบบ** ปุ่ม**ลบบัญชี** (กดสองครั้ง) และลิงก์นโยบายความเป็นส่วนตัว เข้าสู่ระบบแล้วการตั้งค่าและความคืบหน้าคู่มือผูกกับบัญชี: เข้าสู่ระบบที่เครื่องไหนก็ได้ค่าของบัญชี (ใช้แทนค่าในเครื่องนั้น) ส่วนบทที่อ่านและแบบฝึกที่ผ่านรวมจากทุกเครื่อง ออกจากระบบแล้วค่าในเครื่องคงเดิม สถิติยังเก็บในเบราว์เซอร์นี้เท่านั้น',
+        en: "You can play everything without logging in. To have your settings follow you to other devices, or to enter the weekly contest, go to **Account** at the bottom of Settings and press **Log in with Google**. The same part has **Log out**, **Delete account** (press twice) and the privacy policy. Logged in, your settings and guide progress are tied to the account: on any device you log in on you get the account's settings (in place of that device's), and chapters read and exercises passed add up from every device. Logging out keeps what is on the device. Stats stay in this browser only.",
       },
+    },
+    { kind: 'h', text: { th: 'แข่งรายสัปดาห์', en: 'Weekly contest' } },
+    {
+      kind: 'p',
+      text: {
+        th: 'ปุ่ม**แข่งรายสัปดาห์**ในหน้าแรกพาไปการแข่งที่ทุกคนเล่น 10 มือชุดเดียวกันในแต่ละสัปดาห์ (จันทร์ 00:00 ถึงอาทิตย์ 23:59 เวลาไทย) ต้องเข้าสู่ระบบและตั้ง**ชื่อเล่น**ที่จะแสดงในตารางอันดับก่อน (เปลี่ยนชื่อเล่นได้ที่ส่วน**บัญชี**ในหน้าตั้งค่า) หน้าการแข่งบอกเวลาที่เหลือ มือที่เล่นแล้ว แต้มรวม และเวลาคิดรวม กด**เล่น**เพื่อเปิดมือ หรือ**เล่นต่อ**สำหรับมือที่ค้างไว้',
+        en: 'The **Weekly contest** button on the home page takes you to a contest where everyone plays the same 10 boards each week (Monday 00:00 to Sunday 23:59, Thailand time). Log in and pick the **nickname** the leaderboard shows first (change it under **Account** in Settings). The contest page shows the time left, the boards played, your total score and thinking time. Press **Play** to open a board, or **Continue** for one you left part-way.',
+      },
+    },
+    {
+      kind: 'list',
+      items: [
+        {
+          th: 'เปิดมือแล้วนับทันที เล่นต่อได้แม้เปลี่ยนเครื่อง แต่เริ่มมือนั้นใหม่ไม่ได้',
+          en: 'A board counts as soon as it opens: you can carry on, even on another device, but never start it again',
+        },
+        {
+          th: 'ไม่มีคำใบ้ ย้อน Claim โหมดศึกษา และโหมดมือใหม่ ต้องเล่นครบ 13 trick — ไพ่ทุกใบที่คุณลงถูกบันทึกก่อนบอทเล่นต่อ',
+          en: 'No hints, undo, claim, study mode or beginner mode, and you play all 13 tricks — each card you play is saved before the bots go on',
+        },
+        {
+          th: 'เวลาคิดนับเฉพาะตาคุณ ใช้ตัดสินเมื่อแต้มรวมเท่ากัน ออกจากหน้าหรือสลับแอปแล้วไพ่จะถูกซ่อนและนาฬิกาหยุด จนกด**เล่นต่อ**',
+          en: 'Thinking time counts on your turns only and breaks ties. Leave the page or switch apps and the cards are hidden and the clock stops until you press **Continue**',
+        },
+        {
+          th: 'จบมือเห็นแค่ trick ที่ได้และแต้ม ส่วนเฉลยและตารางอันดับเปิดเมื่อจบสัปดาห์',
+          en: 'At the end of a board you see only your tricks and score; answers and the leaderboard come when the week is over',
+        },
+      ],
     },
     { kind: 'h', text: { th: 'แจ้งปัญหา / ข้อเสนอแนะ', en: 'Report a bug / feedback' } },
     {

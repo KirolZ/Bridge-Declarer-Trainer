@@ -1,0 +1,16 @@
+// Numbers and dates on the contest pages (SPEC §7.9).
+
+/** `+600`, `−100`. */
+export const signedScore = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
+
+/** A moment in Thai time (the contest's clock), in the player's language. */
+export function contestDate(ms: number, language: string, withTime = false): string {
+  return new Intl.DateTimeFormat(language === 'th' ? 'th-TH' : 'en-GB', {
+    timeZone: 'Asia/Bangkok',
+    weekday: withTime ? 'long' : undefined,
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    ...(withTime ? { hour: '2-digit', minute: '2-digit' } : {}),
+  }).format(ms);
+}

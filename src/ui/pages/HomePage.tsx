@@ -1,4 +1,5 @@
-// #/ — start a hand, the guide (with progress), settings, stats (and a test-site notice on test hosts). On the first visit it asks
+// #/ — start a hand, the guide (with progress), the weekly contest (where the site has the API),
+// settings, stats (and a test-site notice on test hosts). On the first visit it asks
 // whether the player knows bridge (SPEC §7.7): no → the quick guide with beginner mode on, yes → play.
 
 import { motion } from 'framer-motion';
@@ -15,6 +16,7 @@ import { Flag } from '../Flag';
 import {
   learnStore,
   updateSettings,
+  useAccount,
   useDealNew,
   useGame,
   useLearn,
@@ -118,6 +120,7 @@ export function HomePage() {
   const progress = useLearn((s) => s.progress);
   const navigate = useNavigate();
   const privacyHref = usePrivacyHref();
+  const contestOn = useAccount((s) => s.status) !== 'off';
   const first = isFirstVisit(progress);
   const read = progress.read.filter((n) => chapterOf(n)).length;
 
@@ -173,6 +176,11 @@ export function HomePage() {
             {t.home.chapters(read, CHAPTERS.length)}
           </span>
         </Link>
+        {contestOn && (
+          <Link to="/contest" className={SECONDARY} data-testid="home-contest">
+            {t.contest.menu}
+          </Link>
+        )}
         <Link to="/settings" className={SECONDARY}>
           {t.common.settings}
         </Link>

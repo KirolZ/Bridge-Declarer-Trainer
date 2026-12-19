@@ -31,6 +31,7 @@ import {
   finalNsTricks,
   handPath,
   isHandOver,
+  isPlayerTurn,
   isSameHand,
   tricksLeft,
 } from './playStore';
@@ -698,5 +699,104 @@ describe('post-hand review (M10)', () => {
     await playOut(store, (legal) => legal[0]!);
     expect(store.getState().play!.plays).toEqual(full);
     store.getState().leave();
+  });
+});
+
+describe('gate (weekly contest, SPEC §7.9)', () => {
+  const setup = () => hand(11, { level: 1, strain: 'NT', declarer: 'S' });
+
+  /** A gate that holds each call until the test lets it go (or fails it). */
+  function heldGate() {
+    const calls: PlayState[] = [];
+    let release: (() => void) | null = null;
+    let fail: ((e: Error) => void) | null = null;
+    const gate = (play: PlayState) => {
+      calls.push(play);
+      return new Promise<void>((resolve, reject) => {
+        release = resolve;
+        fail = reject;
+      });
+    };
+    return {
+      gate,
+      calls,
+      release: () => release?.(),
+      fail: (msg: string) => fail?.(new Error(msg)),
+    };
+  }
+
+  it('holds the bots until the player’s card is through the gate', async () => {
+    const { solver } = ddsSolver();
+    const g = heldGate();
+    const store = createPlayStore({ solver, pace: NO_PACE, gate: g.gate });
+    store.getState().startHand(setup());
+    await until(() => isPlayerTurn(store.getState()));
+    const play = store.getState().play!;
+    const before = play.plays.length;
+    expect(store.getState().playCard(legalPlays(play)[0]!)).toBe(true);
+    expect(g.calls).toHaveLength(1);
+    expect(g.calls[0]!.plays).toHaveLength(before + 1);
+    expect(sideOf(g.calls[0]!.plays.at(-1)!.seat)).toBe('NS');
+    expect(store.getState().syncing).toBe(true);
+    expect(isPlayerTurn(store.getState())).toBe(false);
+    // Nothing moves while the gate holds.
+    await new Promise((r) => setTimeout(r, 50));
+    expect(store.getState().play!.plays).toHaveLength(before + 1);
+    g.release();
+    await until(
+      () => store.getState().play!.plays.length > before + 1 || isPlayerTurn(store.getState()),
+    );
+    expect(store.getState().syncing).toBe(false);
+  });
+
+  it('stops on a failed gate and passes it again on retry', async () => {
+    const { solver } = ddsSolver();
+    const g = heldGate();
+    const store = createPlayStore({ solver, pace: NO_PACE, gate: g.gate });
+    store.getState().startHand(setup());
+    await until(() => isPlayerTurn(store.getState()));
+    store.getState().playCard(legalPlays(store.getState().play!)[0]!);
+    const at = store.getState().play!.plays.length;
+    g.fail('offline');
+    await until(() => store.getState().error !== null);
+    expect(store.getState().error).toEqual({ kind: 'syncFailed', detail: 'offline' });
+    expect(store.getState().syncing).toBe(false);
+    expect(isPlayerTurn(store.getState())).toBe(false);
+    store.getState().retry();
+    expect(g.calls).toHaveLength(2);
+    expect(g.calls[1]!.plays).toHaveLength(at); // the same play again
+    g.release();
+    await until(() => store.getState().play!.plays.length > at || isPlayerTurn(store.getState()));
+    expect(store.getState().error).toBeNull();
+  });
+
+  it('passes every N/S card and the end of the hand through the gate', async () => {
+    const { solver } = ddsSolver();
+    const seen: PlayState[] = [];
+    const store = createPlayStore({
+      solver,
+      pace: NO_PACE,
+      gate: (play) => {
+        seen.push(play);
+        return Promise.resolve();
+      },
+    });
+    store.getState().startHand(setup());
+    await playOut(store);
+    const play = store.getState().play!;
+    expect(isHandOver(store.getState())).toBe(true);
+    const nsCards = play.plays.filter((p) => sideOf(p.seat) === 'NS').length;
+    const endsWithBot = sideOf(play.plays.at(-1)!.seat) === 'EW';
+    expect(seen).toHaveLength(nsCards + (endsWithBot ? 1 : 0));
+    expect(seen.at(-1)!.plays).toHaveLength(52);
+  });
+
+  it('does nothing extra without a gate', async () => {
+    const { solver } = ddsSolver();
+    const store = createPlayStore({ solver, pace: NO_PACE });
+    store.getState().startHand(setup());
+    await until(() => isPlayerTurn(store.getState()));
+    store.getState().playCard(legalPlays(store.getState().play!)[0]!);
+    expect(store.getState().syncing).toBe(false);
   });
 });

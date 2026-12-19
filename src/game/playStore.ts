@@ -75,7 +75,7 @@ export type ClaimOutcome = 'accepted' | 'rejected' | 'cancelled';
  */
 export type StoreMessage =
   | {
-      readonly kind: 'botFailed' | 'hintFailed' | 'claimFailed' | 'dealFailed';
+      readonly kind: 'botFailed' | 'hintFailed' | 'claimFailed' | 'dealFailed' | 'syncFailed';
       readonly detail: string;
     }
   | { readonly kind: 'dealRelaxed'; readonly wanted: ContractType; readonly got: ContractType }
@@ -96,6 +96,8 @@ export type PlayStoreState = {
   readonly analyses: Readonly<Record<number, readonly CardAnalysis[]>>;
   /** A defender is waiting for the solver or its pace. */
   readonly botThinking: boolean;
+  /** The `gate` (contest) is saving the cards played; play waits for it. */
+  readonly syncing: boolean;
   /** A finished trick is on show before it is gathered; no card can be played meanwhile. */
   readonly trickPause: boolean;
   /** The bot could not move (solver error); `retry()` tries again. */
@@ -170,6 +172,13 @@ export type PlayStoreState = {
 export type PlayStoreOptions = {
   solver: PlaySolver;
   pace?: Pace;
+  /**
+   * The weekly contest (SPEC §7.9): called with the play after each of the player's cards, and after
+   * the last card of the hand, before play goes on. The bots wait until it resolves, so the player's
+   * card is saved before any later card is shown; a rejection stops play with a `syncFailed` error
+   * (`retry()` calls it again).
+   */
+  gate?: (play: PlayState) => Promise<void>;
 };
 
 /** True when `state` holds `hand`'s deal, contract and vulnerability. */
@@ -204,7 +213,9 @@ export function finalNsTricks(state: PlayStoreState): number {
 /** The player may act now: their turn, no finished trick on show, no error, hand not over. */
 export function isPlayerTurn(state: PlayStoreState): boolean {
   const { play } = state;
-  if (!play || state.trickPause || state.error || state.claimed !== null) return false;
+  if (!play || state.trickPause || state.syncing || state.error || state.claimed !== null) {
+    return false;
+  }
   const seat = toPlay(play);
   return seat !== null && sideOf(seat) === 'NS';
 }
@@ -236,7 +247,7 @@ function message(err: unknown): string {
 }
 
 export function createPlayStore(options: PlayStoreOptions) {
-  const { solver } = options;
+  const { solver, gate } = options;
 
   let gen = 0;
   let abort = new AbortController();
@@ -337,6 +348,7 @@ export function createPlayStore(options: PlayStoreOptions) {
         play: { ...play, plays: play.plays.slice(0, n) },
         analyses: kept,
         botThinking: false,
+        syncing: false,
         trickPause: false,
         error: null,
         hint: null,
@@ -352,6 +364,33 @@ export function createPlayStore(options: PlayStoreOptions) {
     function commit(next: PlayState, g: number): void {
       const trickDone = next.plays.length % 4 === 0;
       set({ play: next, botThinking: false, trickPause: trickDone, hint: null });
+      const last = next.plays.at(-1);
+      if (gate && last && (sideOf(last.seat) === 'NS' || isComplete(next))) {
+        void passGate(next, g);
+        return;
+      }
+      carryOn(next, g);
+    }
+
+    /** Waits for the gate on `next`, then carries on; a failure stops play until `retry()`. */
+    async function passGate(next: PlayState, g: number): Promise<void> {
+      if (!gate) return;
+      set({ syncing: true });
+      try {
+        await gate(next);
+      } catch (err) {
+        if (g !== gen) return;
+        set({ syncing: false, error: { kind: 'syncFailed', detail: message(err) } });
+        return;
+      }
+      if (g !== gen) return;
+      set({ syncing: false });
+      carryOn(next, g);
+    }
+
+    /** After a card: the next bot, or the finished trick on show for a moment first. */
+    function carryOn(next: PlayState, g: number): void {
+      const trickDone = next.plays.length % 4 === 0;
       if (!trickDone) {
         void step(g);
         return;
@@ -372,6 +411,7 @@ export function createPlayStore(options: PlayStoreOptions) {
       startPlays: 0,
       analyses: {},
       botThinking: false,
+      syncing: false,
       trickPause: false,
       error: null,
       notice: null,
@@ -400,6 +440,7 @@ export function createPlayStore(options: PlayStoreOptions) {
           startPlays: play.plays.length,
           analyses: {},
           botThinking: false,
+          syncing: false,
           trickPause: false,
           error: null,
           hint: null,
@@ -582,9 +623,11 @@ export function createPlayStore(options: PlayStoreOptions) {
       },
 
       retry() {
-        if (!get().error) return;
+        const { error, play } = get();
+        if (!error) return;
         set({ error: null });
-        void step(gen);
+        if (error.kind === 'syncFailed' && play) void passGate(play, gen);
+        else void step(gen);
       },
 
       dismissNotice() {
@@ -604,6 +647,7 @@ export function createPlayStore(options: PlayStoreOptions) {
           startPlays: 0,
           analyses: {},
           botThinking: false,
+          syncing: false,
           trickPause: false,
           error: null,
           notice: null,

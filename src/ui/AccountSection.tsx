@@ -1,11 +1,13 @@
 // The account section at the bottom of the settings page (SPEC §7.6, TASKS M42): log in with Google
 // (never needed to play), who is logged in, log out, delete the account. Not shown on sites the API
 // does not accept. Asks the API when the section opens (a logged-in device has asked at start-up,
-// M44). Settings and guide progress follow the account (accountSync.ts).
+// M44). Settings and guide progress follow the account (accountSync.ts). The contest nickname is
+// changed here too (M46).
 
 import { useEffect, useState } from 'react';
 import type { AccountNotice } from '../game/account';
 import type { Messages } from '../i18n';
+import { NicknameForm } from './contest/NicknameForm';
 import { accountStore, useAccount, useAccountSync, usePrivacyHref, useT } from './gameStore';
 
 const BUTTON =
@@ -113,6 +115,10 @@ export function AccountSection() {
             </strong>
           </p>
           <p className="text-sm text-white/70">{a.userNote}</p>
+          <div className="flex flex-col gap-1" data-testid="account-nickname">
+            <p className="text-sm text-white/70">{a.nicknameNote}</p>
+            <NicknameForm current={user.nickname} />
+          </div>
           {sync === 'failed' && (
             <p
               role="status"

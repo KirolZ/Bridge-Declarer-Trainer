@@ -13,8 +13,8 @@ import { DEFAULT_SETTINGS } from './settings';
 import type { SafeStorage } from './storage';
 import { STORAGE_KEYS, createSafeStorage } from './storage';
 
-const A: AccountUser = { id: 'u1', name: 'Somchai' };
-const B: AccountUser = { id: 'u2', name: 'Somsri' };
+const A: AccountUser = { id: 'u1', name: 'Somchai', nickname: null };
+const B: AccountUser = { id: 'u2', name: 'Somsri', nickname: null };
 
 type Server = {
   settings: object | null;
@@ -67,6 +67,10 @@ function fakeServer(init: Partial<Server> = {}): { server: Server; api: AccountA
       const sent = parseProgress(progress);
       server.learn = server.learn ? mergeProgress(server.learn, sent) : sent;
       return Promise.resolve(server.learn);
+    },
+    setNickname: (nickname) => {
+      reach('setNickname');
+      return Promise.resolve({ ok: true, nickname });
     },
   };
   return { server, api };

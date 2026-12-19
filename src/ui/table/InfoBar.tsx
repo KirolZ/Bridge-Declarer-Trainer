@@ -15,6 +15,8 @@ type InfoBarProps = {
   trickNumber: number;
   totalTricks: number;
   actions?: ReactNode;
+  /** Where the back arrow goes (default: home). */
+  backTo?: string;
 };
 
 function Stat({ label, value, testId }: { label: string; value: string; testId?: string }) {
@@ -29,14 +31,14 @@ function Stat({ label, value, testId }: { label: string; value: string; testId?:
 }
 
 export function InfoBar(props: InfoBarProps) {
-  const { contract, vulnerability, won, trickNumber, totalTricks, actions } = props;
+  const { contract, vulnerability, won, trickNumber, totalTricks, actions, backTo = '/' } = props;
   const red = contract.strain === 'H' || contract.strain === 'D';
   const t = useT();
   return (
     <header className="relative z-20 flex flex-wrap items-center gap-x-2 gap-y-1.5 border-b border-white/10 bg-black/25 px-2 py-1.5 sm:gap-x-4 sm:px-4">
       <Link
-        to="/"
-        aria-label={t.common.backHome}
+        to={backTo}
+        aria-label={backTo === '/' ? t.common.backHome : t.common.back}
         className="grid size-9 shrink-0 place-items-center rounded-lg bg-white/10 text-lg hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:outline-none"
       >
         ←

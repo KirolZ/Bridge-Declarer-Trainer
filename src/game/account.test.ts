@@ -81,7 +81,11 @@ describe('accountApi', () => {
 
   it('sends the cookie and reads the player', async () => {
     const fetcher = fake(200, { user: { id: 'u1', name: 'Somchai', picture: null } });
-    expect(await accountApi(LOCAL_API, fetcher).me()).toEqual({ id: 'u1', name: 'Somchai' });
+    expect(await accountApi(LOCAL_API, fetcher).me()).toEqual({
+      id: 'u1',
+      name: 'Somchai',
+      nickname: null,
+    });
     expect(fetcher).toHaveBeenCalledWith(`${LOCAL_API}/me`, {
       method: 'GET',
       credentials: 'include',
@@ -94,6 +98,33 @@ describe('accountApi', () => {
     expect(await accountApi(LOCAL_API, fake(401, { error: 'unauthorized' })).me()).toBeNull();
     await expect(accountApi(LOCAL_API, fake(500)).me()).rejects.toThrow();
     await expect(accountApi(LOCAL_API, fake(200, { user: { id: 1 } })).me()).rejects.toThrow();
+  });
+
+  it('reads the nickname when the player has one', async () => {
+    const fetcher = fake(200, { user: { id: 'u1', name: 'Somchai', nickname: 'สมชาย' } });
+    expect((await accountApi(LOCAL_API, fetcher).me())?.nickname).toBe('สมชาย');
+  });
+
+  it('sets the nickname: saved, taken, against the rules, or an error', async () => {
+    const ok = fake(200, { nickname: 'สมชาย' });
+    expect(await accountApi(LOCAL_API, ok).setNickname(' สมชาย ')).toEqual({
+      ok: true,
+      nickname: 'สมชาย',
+    });
+    expect(ok.mock.calls[0]?.[0]).toBe(`${LOCAL_API}/me/nickname`);
+    expect(ok.mock.calls[0]?.[1]).toMatchObject({
+      method: 'PUT',
+      body: JSON.stringify({ nickname: ' สมชาย ' }),
+    });
+    expect(await accountApi(LOCAL_API, fake(409)).setNickname('a b')).toEqual({
+      ok: false,
+      reason: 'taken',
+    });
+    expect(await accountApi(LOCAL_API, fake(400)).setNickname('x')).toEqual({
+      ok: false,
+      reason: 'bad',
+    });
+    await expect(accountApi(LOCAL_API, fake(401)).setNickname('ab')).rejects.toThrow();
   });
 
   it('logs out and deletes with the right method; a gone session counts as deleted', async () => {
@@ -111,7 +142,7 @@ describe('accountApi', () => {
 });
 
 describe('createAccountStore', () => {
-  const USER = { id: 'u1', name: 'Somchai' };
+  const USER = { id: 'u1', name: 'Somchai', nickname: null };
   function fakeApi(overrides: Partial<AccountApi> = {}): AccountApi {
     return {
       me: vi.fn(() => Promise.resolve(USER)),
@@ -120,6 +151,7 @@ describe('createAccountStore', () => {
       data: vi.fn(() => Promise.resolve({ settings: null, learn: null })),
       putSettings: vi.fn(() => Promise.resolve()),
       postLearn: vi.fn(() => Promise.resolve({})),
+      setNickname: vi.fn((nickname: string) => Promise.resolve({ ok: true as const, nickname })),
       ...overrides,
     };
   }
@@ -209,5 +241,38 @@ describe('createAccountStore', () => {
     });
     await store.getState().deleteAccount();
     expect(store.getState()).toMatchObject({ status: 'user', notice: { kind: 'actionFailed' } });
+  });
+
+  it('sets the nickname on the logged-in user; reports why not otherwise', async () => {
+    const api = fakeApi({
+      setNickname: vi.fn((n: string) =>
+        Promise.resolve(
+          n === 'taken'
+            ? { ok: false as const, reason: 'taken' as const }
+            : { ok: true as const, nickname: n },
+        ),
+      ),
+    });
+    const store = createAccountStore({ api, startLogin: vi.fn() });
+    expect(await store.getState().setNickname('Somchai')).toBe('failed'); // not loaded
+    await store.getState().load();
+    expect(await store.getState().setNickname('taken')).toBe('taken');
+    expect(store.getState().user?.nickname).toBeNull();
+    expect(await store.getState().setNickname('Somchai')).toBe('ok');
+    expect(store.getState().user?.nickname).toBe('Somchai');
+
+    const down = createAccountStore({
+      api: fakeApi({ setNickname: () => Promise.reject(new Error('down')) }),
+      startLogin: vi.fn(),
+    });
+    await down.getState().load();
+    expect(await down.getState().setNickname('Somchai')).toBe('failed');
+  });
+
+  it('passes where to come back to after logging in', async () => {
+    const startLogin = vi.fn();
+    const store = createAccountStore({ api: fakeApi(), startLogin });
+    store.getState().login('#/contest');
+    expect(startLogin).toHaveBeenCalledWith('#/contest');
   });
 });

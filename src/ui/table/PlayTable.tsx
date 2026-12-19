@@ -3,8 +3,12 @@
 // Practice tools (SPEC §7.2–§7.4, §7.6): hint (H), undo (U), claim, play again, study mode.
 // The `?` button opens the guide chapter about the situation in a side panel (SPEC §7.7); beginner
 // mode (SPEC §7.8) adds tips at the corner and says why a card cannot be played.
+// The weekly contest (SPEC §7.9) plays on the same table with its own store and none of the
+// practice tools: no hint, undo, claim, study mode, beginner mode, guide or review.
 
+import type { ReactNode } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useStore } from 'zustand';
 import type { Card, Seat } from '../../engine';
 import {
   completedTricks,
@@ -19,6 +23,7 @@ import {
   tricksWon,
 } from '../../engine';
 import { coachTips, guideChapterFor } from '../../game/coach';
+import type { PlayStore, PlayStoreState } from '../../game/playStore';
 import { canUndo, isHandOver, isPlayerTurn, tricksLeft } from '../../game/playStore';
 import { reviewHand } from '../../game/review';
 import { DealingOverlay } from '../DealingOverlay';
@@ -27,7 +32,6 @@ import {
   learnStore,
   updateSettings,
   useDealNew,
-  useGame,
   useLearn,
   useSettings,
   useT,
@@ -88,7 +92,7 @@ function SeatTag({ seat, active, thinking, className }: SeatTagProps) {
  */
 function useShortcuts(
   enabled: boolean,
-  onHint: () => void,
+  onHint?: () => void,
   onUndo?: () => void,
   onAuction?: () => void,
 ) {
@@ -100,7 +104,7 @@ function useShortcuts(
         return;
       }
       // `code` is the physical key, so H / U also work with the Thai keyboard layout.
-      if (e.code === 'KeyH') onHint();
+      if (e.code === 'KeyH' && onHint) onHint();
       else if (e.code === 'KeyU' && onUndo) onUndo();
       else if (e.code === 'KeyA' && onAuction) onAuction();
       else return;
@@ -116,12 +120,28 @@ function reviewStatus(complete: boolean, failed: boolean): ReviewStatus {
   return failed ? 'failed' : 'loading';
 }
 
-export function PlayTable() {
-  const state = useGame((s) => s);
+/** The table in the weekly contest (SPEC §7.9). */
+export type ContestTable = {
+  /** Where the back arrow goes. */
+  readonly backTo: string;
+  /** Shown over the table: the result, or the cover while the board is hidden. */
+  readonly overlay: ReactNode;
+};
+
+type PlayTableProps = {
+  /** The store that plays the hand (default: the game's). */
+  store?: PlayStore;
+  /** Set in the contest: no practice tools, no review. */
+  contest?: ContestTable;
+};
+
+export function PlayTable({ store = gameStore, contest }: PlayTableProps) {
+  const state = useStore(store, (s: PlayStoreState) => s);
   const t = useT();
+  const practice = contest === undefined;
   const { hand, play, trickPause, botThinking, error, notice, hint, studyMode, epoch, handSerial } =
     state;
-  const dealing = useGame((s) => s.dealing);
+  const dealing = state.dealing;
   const dealNew = useDealNew();
   const root = useRef<HTMLDivElement>(null);
   /** The last action came from the keyboard: keep focus on the cards. */
@@ -136,7 +156,7 @@ export function PlayTable() {
   const [guide, setGuide] = useState<number | null>(null);
   /** Why the card just clicked cannot be played (beginner mode), for position `at`. */
   const [blocked, setBlocked] = useState<{ at: number; text: string } | null>(null);
-  const beginner = useSettings((s) => s.settings.beginnerMode);
+  const beginner = useSettings((s) => s.settings.beginnerMode) && practice;
   /** The player opened or closed the auction during hand number `serial`. */
   const [auctionToggle, setAuctionToggle] = useState<{ serial: number; open: boolean } | null>(
     null,
@@ -154,17 +174,17 @@ export function PlayTable() {
   const over = isHandOver(state);
   const pick = useCardPick(playerTurn ? `${epoch}:${plays}` : null, (card, viaKeyboard) => {
     keyboard.current = viaKeyboard;
-    gameStore.getState().playCard(card);
+    store.getState().playCard(card);
   });
 
   // Post-hand review (SPEC §7.5): fetch any analysis still missing once the hand is over.
   const { analyses, claimed } = state;
   const review = useMemo(
-    () => (over && play ? reviewHand(play, analyses, claimed) : null),
-    [over, play, analyses, claimed],
+    () => (over && play && practice ? reviewHand(play, analyses, claimed) : null),
+    [over, play, analyses, claimed, practice],
   );
   useEffect(() => {
-    if (!over) {
+    if (!over || !practice) {
       setReplayTrick(null);
       return;
     }
@@ -179,7 +199,7 @@ export function PlayTable() {
     return () => {
       live = false;
     };
-  }, [over, epoch, reviewTry]);
+  }, [over, epoch, reviewTry, practice, store]);
 
   useEffect(() => {
     if (!playerTurn || !keyboard.current) return;
@@ -192,12 +212,12 @@ export function PlayTable() {
   }, [hint]);
 
   const onHint = useCallback(() => {
-    void gameStore.getState().showHint();
-  }, []);
+    void store.getState().showHint();
+  }, [store]);
   const onUndo = useCallback(() => {
-    gameStore.getState().undo();
-  }, []);
-  const onRestart = useCallback(() => gameStore.getState().restart(), []);
+    store.getState().undo();
+  }, [store]);
+  const onRestart = useCallback(() => store.getState().restart(), [store]);
   // Study mode is a saved setting; the store follows it (see gameStore.ts).
   const onStudyMode = useCallback((on: boolean) => updateSettings({ studyMode: on }), []);
   const onKeyHint = useCallback(() => {
@@ -208,9 +228,12 @@ export function PlayTable() {
     keyboard.current = true;
     onUndo();
   }, [onUndo]);
-  const onPlayFrom = useCallback((trick: number) => {
-    gameStore.getState().rewindTo((trick - 1) * 4);
-  }, []);
+  const onPlayFrom = useCallback(
+    (trick: number) => {
+      store.getState().rewindTo((trick - 1) * 4);
+    },
+    [store],
+  );
   const onCloseReplay = useCallback(() => setReplayTrick(null), []);
   const onCloseGuide = useCallback(() => setGuide(null), []);
   const onDismissTip = useCallback(
@@ -236,7 +259,7 @@ export function PlayTable() {
   );
   useShortcuts(
     !claimOpen && !dealing && replayTrick === null && guide === null,
-    onKeyHint,
+    practice ? onKeyHint : undefined,
     beginner ? onKeyUndo : undefined,
     hand?.auction && !over && sheet ? onToggleAuction : undefined,
   );
@@ -300,6 +323,7 @@ export function PlayTable() {
   else if (error) status = t.storeMessage(error);
   else if (shown?.winner) status = t.table.wonTrick(shown.winner);
   else if (blockedText) status = blockedText;
+  else if (state.syncing && !botThinking) status = t.table.saving;
   else if (picked) status = t.table.confirmStatus(t.cardName(picked));
   else if (liveHint) status = t.table.hintStatus(liveHint.tricks, needed);
   else if (seat === 'N') status = t.table.dummyTurn;
@@ -321,23 +345,26 @@ export function PlayTable() {
         won={won}
         trickNumber={trickNumber}
         totalTricks={total}
+        backTo={contest?.backTo}
         actions={
-          <ActionBar
-            canHint={playerTurn}
-            hintLoading={state.hintLoading}
-            hintsUsed={state.hintsUsed}
-            showUndo={beginner}
-            canUndo={canUndo(state)}
-            canClaim={playerTurn && !state.claimChecking}
-            studyMode={studyMode}
-            onHint={onHint}
-            onUndo={onUndo}
-            onClaim={() => setClaimOpen(true)}
-            onGuide={() => setGuide(guideChapterFor(play, over))}
-            onRestart={onRestart}
-            onNewHand={() => void dealNew()}
-            onStudyMode={onStudyMode}
-          />
+          practice && (
+            <ActionBar
+              canHint={playerTurn}
+              hintLoading={state.hintLoading}
+              hintsUsed={state.hintsUsed}
+              showUndo={beginner}
+              canUndo={canUndo(state)}
+              canClaim={playerTurn && !state.claimChecking}
+              studyMode={studyMode}
+              onHint={onHint}
+              onUndo={onUndo}
+              onClaim={() => setClaimOpen(true)}
+              onGuide={() => setGuide(guideChapterFor(play, over))}
+              onRestart={onRestart}
+              onNewHand={() => void dealNew()}
+              onStudyMode={onStudyMode}
+            />
+          )
         }
       />
       {notice && (
@@ -348,7 +375,7 @@ export function PlayTable() {
           <span className="flex-1">{t.storeMessage(notice)}</span>
           <button
             type="button"
-            onClick={() => gameStore.getState().dismissNotice()}
+            onClick={() => store.getState().dismissNotice()}
             className="rounded px-2 font-semibold hover:bg-black/10"
           >
             {t.common.close}
@@ -487,7 +514,7 @@ export function PlayTable() {
                 {error && (
                   <button
                     type="button"
-                    onClick={() => gameStore.getState().retry()}
+                    onClick={() => store.getState().retry()}
                     className="ml-2 rounded bg-white/15 px-2 py-0.5 hover:bg-white/25"
                   >
                     {t.common.retry}
@@ -512,13 +539,13 @@ export function PlayTable() {
       <p className="sr-only" aria-live="polite">
         {last ? t.table.played(last.seat, t.cardName(last.card)) : ''}
       </p>
-      {claimOpen && playerTurn && (
+      {practice && claimOpen && playerTurn && (
         <ClaimDialog
           left={tricksLeft(play)}
           won={won.NS}
           needed={needed}
           checking={state.claimChecking}
-          onClaim={(n) => gameStore.getState().claim(n)}
+          onClaim={(n) => store.getState().claim(n)}
           onClose={() => setClaimOpen(false)}
         />
       )}
@@ -556,6 +583,7 @@ export function PlayTable() {
           onPlayFrom={onPlayFrom}
         />
       )}
+      {contest?.overlay}
       {guide !== null && <GuidePanel chapter={guide} onChapter={setGuide} onClose={onCloseGuide} />}
       <DealingOverlay />
     </div>

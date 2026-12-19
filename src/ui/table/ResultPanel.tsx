@@ -63,7 +63,7 @@ export function CardList({ cards }: { cards: readonly Card[] }) {
 }
 
 /** Where the score comes from, line by line (beginner mode). */
-function ScoreExplain({
+export function ScoreExplain({
   contract,
   tricks,
   vulnerable,

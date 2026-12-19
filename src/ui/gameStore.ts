@@ -12,6 +12,8 @@ import type { AccountState } from '../game/accountStore';
 import { createAccountStore } from '../game/accountStore';
 import type { SyncStatus } from '../game/accountSync';
 import { createAccountSync } from '../game/accountSync';
+import type { ContestApi } from '../game/contest';
+import { contestApi } from '../game/contest';
 import type { PlayStoreState } from '../game/playStore';
 import { createPlayStore, handPath } from '../game/playStore';
 import type { LearnState, SettingsState, StatsState } from '../game/saved';
@@ -74,10 +76,17 @@ if (typeof window !== 'undefined') {
 /** The optional account (TASKS M42): only on sites the API accepts. */
 const apiBase = typeof window === 'undefined' ? null : apiBaseFor(window.location);
 const api = apiBase ? accountApi(apiBase) : null;
+/** The weekly contest on the same API (SPEC §7.9); null where this site has no account. */
+export const contest: ContestApi | null = apiBase ? contestApi(apiBase) : null;
 export const accountStore = createAccountStore({
   api,
-  startLogin: () => {
-    if (apiBase) window.location.assign(loginUrl(apiBase, settingsAddress(window.location)));
+  startLogin: (returnTo) => {
+    if (!apiBase) return;
+    const back =
+      returnTo === undefined
+        ? settingsAddress(window.location)
+        : `${window.location.origin}${window.location.pathname}${returnTo}`;
+    window.location.assign(loginUrl(apiBase, back));
   },
   loginError,
 });

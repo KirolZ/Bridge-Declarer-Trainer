@@ -83,6 +83,8 @@ export const en: Messages = {
           `No "${CONTRACT_TYPE[m.wanted]}" hand came up in 30 deals, ` +
           `so this is a "${CONTRACT_TYPE[m.got]}" hand instead`
         );
+      case 'syncFailed':
+        return 'Could not save your card. Check your connection and try again';
       case 'dealNoAuction':
         return 'No board with an auction came up in time, so this hand was dealt without one';
     }
@@ -179,18 +181,20 @@ export const en: Messages = {
     title: 'Account',
     loading: 'Loading…',
     guestNote:
-      'You can play everything without logging in. Logged in, your settings and guide progress follow you to every device with the same account (and the account is for the leaderboard that is coming). It uses only the name on your Google account, not your email.',
+      'You can play everything without logging in. Logged in, your settings and guide progress follow you to every device with the same account (and it lets you enter the weekly contest). It uses only the name on your Google account, not your email.',
     login: 'Log in with Google',
     loggedInAs: 'Logged in as',
     userNote:
       'Your settings and guide progress are tied to this account: log in on another device and they are the same there. Stats stay in this browser only.',
     syncFailed:
       'Could not save to the account. Everything is kept on this device and will be sent again at the next change or the next visit.',
+    nicknameNote:
+      'Your nickname in the weekly contest — everyone sees it on the leaderboard (never your Google name)',
     logout: 'Log out',
     deleteAccount: 'Delete account',
     deleteArmed: 'Press again to delete the account for good',
     deleteNote:
-      'Removes your name and the settings and guide progress tied to the account from the server at once. This cannot be undone; what is in this browser stays.',
+      'Removes your name, nickname, contest play, settings and guide progress tied to the account from the server at once. This cannot be undone; what is in this browser stays.',
     offline: 'The account server cannot be reached right now. You can play as usual.',
     loginError: {
       denied: 'Login cancelled.',
@@ -240,6 +244,7 @@ export const en: Messages = {
     dummyTurn: "Dummy's turn — tap one of North's cards at the top",
     yourTurn: "Your turn — play a card from South's hand",
     botThinking: (seat) => `${SEAT[seat]} is thinking…`,
+    saving: 'Saving your card…',
     played: (seat, card) => `${SEAT[seat]} played the ${card}`,
     tapToPlay: 'Tap to play',
     playCard: (card) => `Play the ${card}`,
@@ -490,6 +495,70 @@ export const en: Messages = {
     wins: ' · wins',
     winsLabel: ' (wins)',
     toPlay: (seat) => `${SEAT[seat]}: to play`,
+  },
+
+  contest: {
+    title: 'Weekly contest',
+    menu: 'Weekly contest',
+    intro:
+      'Every week brings the same 10 boards for everyone, played against the usual defending bots; the total score of the 10 boards ranks the players. One round a week, Monday 00:00 to Sunday 23:59 (Thailand time)',
+    rules: [
+      'A board counts as soon as you open it: you can carry on (even on another device) but never start it again',
+      'No hints, undo, claim, study mode or beginner mode — play all 13 tricks',
+      'Your thinking time (your turns only) breaks ties — leave the page and the cards are hidden',
+      'Answers and the leaderboard come once the week is over',
+    ] as readonly string[],
+    off: 'The contest works only on the main site (bridge-trainer.1cu.dev)',
+    loading: 'Loading…',
+    offline: 'Cannot reach the contest server right now',
+    noWeek: 'No contest this week',
+    nextWeek: (when) => `The next round starts ${when}`,
+    weekOf: (date) => `Week of ${date}`,
+    timeLeft: (left) => `${left} left`,
+    ended: 'This week is over',
+    days: (n) => `${n} ${n === 1 ? 'day' : 'days'}`,
+    hours: (n) => `${n} h`,
+    minutes: (n) => `${n} min`,
+    underMinute: 'under a minute',
+    loginNote: 'Log in to take part (only the name of your Google account is used, no email)',
+    nicknameTitle: 'Pick a nickname for the leaderboard',
+    nicknameNote:
+      'Everyone sees this nickname on the leaderboard (never your Google name) — 2–20 characters: letters, digits, spaces, _ - . You can change it later in Settings',
+    nickname: 'Nickname',
+    nicknameSave: 'Save nickname',
+    nicknameSaved: 'Nickname saved',
+    nicknameTaken: 'That name is taken, try another',
+    nicknameBad: '2–20 characters: letters, digits, spaces, _ - . (no emoji or symbols)',
+    nicknameFailed: 'Could not save: the server did not answer. Try again',
+    nicknameChange: 'Change nickname',
+    playingAs: 'Playing as',
+    boards: 'This week’s boards',
+    board: (n) => `Board ${n}`,
+    statusNew: 'Not opened',
+    statusPlaying: (cards) => `${Math.floor(cards / 4)}/13 tricks played`,
+    play: 'Play',
+    resume: 'Continue',
+    tricks: (n) => `${n} ${n === 1 ? 'trick' : 'tricks'}`,
+    finished: 'Boards done',
+    total: 'Total score',
+    thinkTime: 'Thinking time',
+    confirmTitle: 'Start the first board of the week?',
+    confirmNote:
+      'A board counts as soon as it opens: you can carry on later but never start again. No hints, undo or claim, and your thinking time is measured on your turns',
+    confirmStart: 'Start',
+    closed: 'This week is closed — the board cannot be played any more',
+    notFound: 'Board not found',
+    loadFailed: 'Could not load the board',
+    outOfSync: 'This board was played on in another tab or device — reload to carry on from there',
+    reload: 'Reload',
+    backToContest: 'Back to the contest',
+    hiddenTitle: 'Cards hidden',
+    hiddenNote: 'Leaving the page hides the cards and stops the clock — continue when ready',
+    continue: 'Continue',
+    resultTitle: (n) => `Board ${n} done`,
+    resultTricks: (tricks, needed) => `${tricks} tricks · needed ${needed}`,
+    resultNote: 'Answers and analysis open when the week is over',
+    nextBoard: (n) => `Board ${n} →`,
   },
 
   exercise: {

@@ -1,7 +1,7 @@
 // The optional player account on bridge-api (SPEC §7.6, TASKS M42). Logging in is never needed to
-// play: settings and guide progress follow it (M44, accountSync.ts), and the leaderboard will use it.
-// The app talks to the API only where the API accepts this site (its CORS allowlist), and only once
-// the settings page is opened or on a device that is logged in.
+// play: settings and guide progress follow it (M44, accountSync.ts), and the weekly contest needs it
+// with a nickname (M46). The app talks to the API only where the API accepts this site (its CORS
+// allowlist), and only once the settings or contest page is opened or on a device that is logged in.
 //
 // No imports: vite.config.ts reads the API addresses from here for the CSP.
 
@@ -57,7 +57,17 @@ export function settingsAddress(location: { readonly origin: string; readonly pa
   return `${location.origin}${location.pathname}#/settings`;
 }
 
-export type AccountUser = { readonly id: string; readonly name: string };
+export type AccountUser = {
+  readonly id: string;
+  readonly name: string;
+  /** Shown on the contest leaderboard; null until picked (bridge-api M7). */
+  readonly nickname: string | null;
+};
+
+/** How setting a nickname went (bridge-api SPEC §5.3): `taken` by another player, `bad` by the rules. */
+export type NicknameResult =
+  | { readonly ok: true; readonly nickname: string }
+  | { readonly ok: false; readonly reason: 'taken' | 'bad' };
 
 /** `off`: no API for this site · `idle`: not asked yet · `offline`: the API did not answer. */
 export type AccountStatus = 'off' | 'idle' | 'loading' | 'guest' | 'user' | 'offline';
@@ -76,7 +86,9 @@ function parseUser(body: unknown): AccountUser | null {
   if (!('id' in user) || !('name' in user)) return null;
   const { id, name } = user;
   if (typeof id !== 'string' || typeof name !== 'string') return null;
-  return { id, name };
+  // Absent before bridge-api M7.
+  const nickname = 'nickname' in user && typeof user.nickname === 'string' ? user.nickname : null;
+  return { id, name, nickname };
 }
 
 export type AccountApi = {
@@ -95,6 +107,8 @@ export type AccountApi = {
   putSettings(settings: object): Promise<void>;
   /** `POST /trainer/learn`: merged with the account's progress; gives the result. Throws on failure. */
   postLearn(progress: object): Promise<unknown>;
+  /** `PUT /me/nickname` (M46). Throws when the API cannot be reached or refuses otherwise. */
+  setNickname(nickname: string): Promise<NicknameResult>;
 };
 
 /** The Trainer's data on the account (bridge-api SPEC §5.1), unchecked. */
@@ -152,6 +166,15 @@ export function accountApi(base: string, fetcher: typeof fetch = fetch): Account
       const res = await call('/trainer/learn', 'POST', progress);
       if (!res.ok) throw new Error(`POST /trainer/learn: ${res.status}`);
       return field(await res.json(), 'learn');
+    },
+    async setNickname(nickname) {
+      const res = await call('/me/nickname', 'PUT', { nickname });
+      if (res.status === 409) return { ok: false, reason: 'taken' };
+      if (res.status === 400) return { ok: false, reason: 'bad' };
+      if (!res.ok) throw new Error(`PUT /me/nickname: ${res.status}`);
+      const saved = field(await res.json(), 'nickname');
+      if (typeof saved !== 'string') throw new Error('PUT /me/nickname: unexpected body');
+      return { ok: true, nickname: saved };
     },
   };
 }

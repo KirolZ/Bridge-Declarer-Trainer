@@ -14,6 +14,8 @@ import { NotFoundPage } from './pages/NotFoundPage';
 import { PlayPage } from './pages/PlayPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { StatsPage } from './pages/StatsPage';
+import { ContestBoardPage } from './contest/ContestBoardPage';
+import { ContestPage } from './contest/ContestPage';
 
 // Hash routing (#/...) so dist/ can be served as static files from anywhere (SPEC §2).
 const router = createHashRouter([
@@ -21,6 +23,8 @@ const router = createHashRouter([
   { path: '/play/:code/:contract', element: <PlayPage /> },
   { path: '/settings', element: <SettingsPage /> },
   { path: '/stats', element: <StatsPage /> },
+  { path: '/contest', element: <ContestPage /> },
+  { path: '/contest/:week/:board', element: <ContestBoardPage /> },
   { path: '/learn', element: <LearnPage /> },
   { path: '/learn/glossary', element: <GlossaryPage /> },
   { path: '/learn/system', element: <SystemPage /> },
