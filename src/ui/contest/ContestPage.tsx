@@ -9,6 +9,7 @@ import { clockText, splitDuration } from '../../game/contest';
 import type { Messages } from '../../i18n';
 import { accountStore, contest, useAccount, useLanguage, useT } from '../gameStore';
 import { PageHeader } from '../pages/PageHeader';
+import { LeaderboardLink } from './LeaderboardLink';
 import { contestDate, signedScore } from './format';
 import { NicknameForm } from './NicknameForm';
 
@@ -299,13 +300,7 @@ export function ContestPage() {
               </p>
             )}
             {/* The newest week that has been played, if any. */}
-            <Link
-              to="/contest/leaderboard"
-              className="self-start text-sm text-amber-200 hover:underline"
-              data-testid="contest-leaderboard"
-            >
-              {t.leaderboard.open}
-            </Link>
+            <LeaderboardLink week={null} wide testId="contest-leaderboard" />
           </>
         )}
         {week !== null && (
@@ -316,13 +311,7 @@ export function ContestPage() {
                 {over ? c.ended : c.timeLeft(timeLeftText(c, week.endsAt - now))}
               </p>
             </div>
-            <Link
-              to={`/contest/leaderboard/${week.id}`}
-              className="self-start text-sm text-amber-200 hover:underline"
-              data-testid="contest-leaderboard"
-            >
-              {t.leaderboard.open}
-            </Link>
+            <LeaderboardLink week={week.id} wide testId="contest-leaderboard" />
             {over ? (
               <button type="button" onClick={load} className={`${BUTTON} self-start`}>
                 {c.reload}

@@ -19,6 +19,7 @@ import { contest, settingsStore, useT } from '../gameStore';
 import { PlayTable } from '../table/PlayTable';
 import { ScoreExplain } from '../table/ResultPanel';
 import { signedScore } from './format';
+import { LeaderboardLink } from './LeaderboardLink';
 
 const BUTTON =
   'rounded-lg bg-white/10 px-4 py-2 hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:outline-none';
@@ -99,17 +100,11 @@ function ContestResult({ week, state }: { week: string; state: BoardState }) {
           vulnerable={isDeclarerVulnerable(vulnerability)}
         />
         <p className="text-sm text-white/60">{c.resultNote}</p>
-        <Link
-          to={`/contest/leaderboard/${week}`}
-          className="text-sm text-amber-200 hover:underline"
-          data-testid="contest-result-leaderboard"
-        >
-          {t.leaderboard.open}
-        </Link>
         <div className="flex flex-wrap justify-center gap-2">
           <Link to="/contest" className={BUTTON}>
             {c.backToContest}
           </Link>
+          <LeaderboardLink week={week} testId="contest-result-leaderboard" />
           {next !== null && (
             <button
               type="button"
