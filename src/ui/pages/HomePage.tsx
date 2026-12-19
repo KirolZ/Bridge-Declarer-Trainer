@@ -28,6 +28,8 @@ import { TestSiteNotice } from '../TestSiteNotice';
 
 const SECONDARY =
   'rounded-lg bg-white/10 px-5 py-2 hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:outline-none';
+/** A main-menu button: centred in its grid cell on narrow screens. */
+const MENU = 'flex items-center justify-center';
 const PRIMARY =
   'rounded-xl bg-amber-400 px-8 py-3 text-lg font-semibold text-black shadow-lg hover:bg-amber-300 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none disabled:opacity-60';
 
@@ -82,7 +84,7 @@ function Welcome({
     <section
       aria-labelledby="welcome-title"
       data-testid="welcome"
-      className="flex w-full flex-col items-center gap-3 rounded-2xl bg-black/25 p-5"
+      className="flex w-full max-w-xl flex-col items-center gap-3 rounded-2xl bg-black/25 p-5"
     >
       <h2 id="welcome-title" className="text-xl font-bold">
         {t.home.welcomeTitle}
@@ -141,7 +143,7 @@ export function HomePage() {
   // (a long page scrolls). Top padding on a phone: the language switch must never cover the first
   // line (the test-site notice, M26) when the page is taller than the screen.
   return (
-    <main className="mx-auto flex min-h-full max-w-xl flex-col items-center justify-center gap-6 px-4 pt-16 pb-20 text-center sm:pt-0">
+    <main className="mx-auto flex min-h-full max-w-3xl flex-col items-center justify-center gap-6 px-4 pt-16 pb-20 text-center sm:pt-0">
       <LanguageSwitch />
       <TestSiteNotice />
       <motion.h1
@@ -166,8 +168,15 @@ export function HomePage() {
           {t.home.play}
         </button>
       )}
-      <nav aria-label={t.home.mainMenu} className="flex flex-wrap justify-center gap-3">
-        <Link to="/learn" className={`${SECONDARY} flex items-center gap-2`}>
+      {/* Narrow screens: a 2 × 2 grid (a lone last button spans both columns); from sm one row. */}
+      <nav
+        aria-label={t.home.mainMenu}
+        className="grid w-full max-w-sm grid-cols-2 gap-3 sm:flex sm:w-auto sm:max-w-none sm:flex-wrap sm:justify-center [&>:last-child:nth-child(odd)]:col-span-2"
+      >
+        <Link
+          to="/learn"
+          className={`${SECONDARY} flex flex-wrap items-center justify-center gap-x-2 gap-y-1`}
+        >
           {t.common.guide}
           <span
             className="rounded-full bg-black/30 px-2 text-sm tabular-nums text-white/80"
@@ -177,14 +186,14 @@ export function HomePage() {
           </span>
         </Link>
         {contestOn && (
-          <Link to="/contest" className={SECONDARY} data-testid="home-contest">
+          <Link to="/contest" className={`${SECONDARY} ${MENU}`} data-testid="home-contest">
             {t.contest.menu}
           </Link>
         )}
-        <Link to="/settings" className={SECONDARY}>
+        <Link to="/settings" className={`${SECONDARY} ${MENU}`}>
           {t.common.settings}
         </Link>
-        <Link to="/stats" className={SECONDARY}>
+        <Link to="/stats" className={`${SECONDARY} ${MENU}`}>
           {t.common.stats}
         </Link>
       </nav>
