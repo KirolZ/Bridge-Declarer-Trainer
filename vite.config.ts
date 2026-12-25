@@ -70,8 +70,9 @@ function withSources(csp: string, extra: Record<string, string>): string {
 /**
  * Cloudflare Pages reads `_headers` from the output folder, so it sends the same headers as nginx
  * (plus the Web Analytics hosts and the account API in the CSP).
- * No `Cache-Control` on `/*`: Pages joins headers from every matching rule, which would break the
- * `/assets/*` one, and its default for HTML already revalidates.
+ * No `Cache-Control`: the default of Pages revalidates every file (a 304 when it has not changed).
+ * Never "cache for a year" here, hashed name or not: while a deploy spreads, a new file may be
+ * missing for a moment, and the edge and browsers would keep that wrong answer (M51).
  */
 function cloudflareHeaders(): Plugin {
   return {
@@ -91,9 +92,6 @@ function cloudflareHeaders(): Plugin {
           '/*',
           ...lines,
           '',
-          '/assets/*',
-          '  Cache-Control: public, max-age=31536000, immutable',
-          '',
         ].join('\n'),
       });
     },
@@ -103,6 +101,8 @@ function cloudflareHeaders(): Plugin {
 export default defineConfig({
   // Relative asset paths so dist/ works from any sub-path (nginx, GitHub Pages, Cloudflare Pages).
   base: './',
+  // Not the default `assets`: those addresses may be cached wrong for a year (M51).
+  build: { assetsDir: 'app' },
   plugins: [react(), tailwindcss(), ddsLicense(), cloudflareHeaders()],
   worker: { format: 'es' },
   server: { port: 5173 },
