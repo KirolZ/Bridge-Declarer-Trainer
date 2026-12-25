@@ -101,6 +101,7 @@ export const en: Messages = {
       'You can change your mind any time: the guide is on this page, beginner mode is in Settings',
     play: 'Play',
     mainMenu: 'Main menu',
+    bjj: 'Bridge-Jing-Jing: play bridge online with friends (opens in a new tab)',
     chapters: (read, total) => `${read}/${total} chapters`,
     creditsBy: 'by Bo Haglund, Soren Hein et al.',
     testSiteNotice: 'This is a test site. Its address may change in the future.',

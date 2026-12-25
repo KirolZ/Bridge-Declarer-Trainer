@@ -115,6 +115,7 @@ export const th = {
     welcomeLater: 'เปลี่ยนใจได้ทุกเมื่อ: คู่มืออยู่ที่หน้านี้ โหมดมือใหม่อยู่ในตั้งค่า',
     play: 'เริ่มเล่น',
     mainMenu: 'เมนูหลัก',
+    bjj: 'Bridge-Jing-Jing: เล่น bridge ออนไลน์กับเพื่อน (เปิดแท็บใหม่)',
     chapters: (read: number, total: number) => `${read}/${total} บท`,
     creditsBy: 'โดย Bo Haglund, Soren Hein และคณะ',
     testSiteNotice: 'นี่เป็นเว็บทดสอบ ที่อยู่เว็บอาจเปลี่ยนในอนาคต',

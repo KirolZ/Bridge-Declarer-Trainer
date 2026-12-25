@@ -1561,3 +1561,20 @@ e2e 26.2 ผ่านทั้ง desktop + มือถือ, check ทั้�
 
 > **สถานะ (2026-12-19 — deploy):** deploy bridge-api M11 ก่อน (migration 0005 + Cron) แล้ว push `main` → Pages build ราว 45 วินาที
 > ตรวจเว็บจริง 360 px / 1280 px: หน้าการแข่งโหลดได้, `#/contest/player/Nobody` → "ไม่พบผู้เล่นชื่อนี้ …", ไม่มี scroll แนวนอน ไม่มี error (นอกจาก 404 ที่ตั้งใจ)
+
+## M50 — ปุ่มไอคอนไป BJJ ที่มุมซ้ายบนของหน้าแรก
+
+> ที่มา (2026-12-25): ผู้ใช้ขอ "เพิ่ม ปุ่ม icon ของ BJJ ไว้มุมซ้ายบนของ trainer" — คู่กับปุ่มไป Trainer ที่หน้าแรกของ BJJ (BJJ-12) · branch `feature/bjj-link`
+
+- [x] **50.1** หน้าแรก: ปุ่มไอคอน BJJ มุมซ้ายบน (คู่กับปุ่มธงมุมขวาบน) เปิด `https://bjj.1cu.dev/` ในแท็บใหม่ มีชื่อให้ screen reader / tooltip ทั้งสองภาษา
+- [x] **50.2** test: e2e ลิงก์ + ไอคอนโหลดได้ + ไม่ทับแถบแจ้งเว็บทดสอบ (desktop + มือถือ)
+- [x] **50.3** เอกสาร: SPEC §8, คู่มือบท 14, DECISIONS M50
+
+**เสร็จเมื่อ:** check ทั้งหมดผ่าน, ภาพ 360 px / 1280 px ไม่มี scroll แนวนอน ไม่มีอะไรบังกัน ไม่มี error ใน console — merge / deploy เมื่อผู้ใช้สั่ง
+
+> **สถานะ (2026-12-25):** M50 เสร็จ — `BjjLink` ใน `src/ui/pages/HomePage.tsx` (44 × 44 px สูงเท่าปุ่มธง), ไอคอน `public/bjj.svg`, SPEC §8, บท 14 หัวข้อ "เล่นกับเพื่อน", DECISIONS M50
+> test: e2e 1 ข้อ × 2 ใน `acceptance.spec.ts` — `pnpm test` 985, `pnpm test:e2e` 240 ผ่าน 2 ข้าม, format / lint / typecheck ผ่าน;
+> `content.test.ts` เพิ่ม `bjj` / `bridge-jing-jing` ในรายการชื่อที่ไม่ใช่ศัพท์ bridge (แบบเดียวกับ `google`)
+> ภาพ 1280 × 800, 360 × 740, 740 × 360: ไม่มี scroll แนวนอน ปุ่มไม่ทับอะไร ไม่มี error ใน console
+>
+> **ส่งต่อ:** merge / push (= deploy) เมื่อผู้ใช้สั่ง

@@ -139,6 +139,27 @@ test('the DDS license ships with the app and the home page credits it', async ({
   await expect(page.getByTestId('author')).toHaveText('Created by 1Cu');
 });
 
+test('the BJJ icon at the top left of the home page opens BJJ in a new tab (M50)', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const link = page.getByRole('link', { name: /^Bridge-Jing-Jing/ });
+  await expect(link).toHaveAttribute('href', 'https://bjj.1cu.dev/');
+  await expect(link).toHaveAttribute('target', '_blank');
+  // The icon really loaded.
+  await expect
+    .poll(() => link.locator('img').evaluate((i: HTMLImageElement) => i.naturalWidth))
+    .toBeGreaterThan(0);
+  const icon = (await link.boundingBox())!;
+  const flags = (await page.getByTestId('language-switch').boundingBox())!;
+  const notice = (await page.getByTestId('test-site-notice').boundingBox())!;
+  expect(icon.x).toBeLessThan(20);
+  expect(icon.y).toBeLessThan(20);
+  expect(icon.x + icon.width).toBeLessThan(flags.x);
+  // Clear of the notice (M26): beside it or above it.
+  expect(icon.x + icon.width <= notice.x || icon.y + icon.height <= notice.y).toBe(true);
+});
+
 // TASKS M23: bug reports and feedback from the floating button on the home page, in both languages.
 test('the feedback button opens a box to copy the address or start an email', async ({
   page,

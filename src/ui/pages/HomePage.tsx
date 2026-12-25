@@ -33,6 +33,27 @@ const MENU = 'flex items-center justify-center';
 const PRIMARY =
   'rounded-xl bg-amber-400 px-8 py-3 text-lg font-semibold text-black shadow-lg hover:bg-amber-300 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none disabled:opacity-60';
 
+/** The sister site: playing whole boards online with friends. */
+const BJJ_URL = 'https://bjj.1cu.dev/';
+
+/** BJJ's icon at the top left, as tall as the language switch opposite (TASKS M50). */
+function BjjLink() {
+  const t = useT();
+  return (
+    <a
+      href={BJJ_URL}
+      target="_blank"
+      rel="noopener"
+      aria-label={t.home.bjj}
+      title={t.home.bjj}
+      data-testid="bjj-link"
+      className="absolute top-3 left-3 rounded-xl shadow-md ring-1 ring-white/25 transition hover:ring-2 hover:ring-amber-300 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
+    >
+      <img src="bjj.svg" alt="" width={44} height={44} className="size-11" />
+    </a>
+  );
+}
+
 /**
  * A flag per language at the top of the page (SPEC §8). Each button is named in its own language
  * (screen readers, tooltip), so a player who switched by mistake can find the way back.
@@ -144,6 +165,7 @@ export function HomePage() {
   // line (the test-site notice, M26) when the page is taller than the screen.
   return (
     <main className="mx-auto flex min-h-full max-w-3xl flex-col items-center justify-center gap-6 px-4 pt-16 pb-20 text-center sm:pt-0">
+      <BjjLink />
       <LanguageSwitch />
       <TestSiteNotice />
       <motion.h1

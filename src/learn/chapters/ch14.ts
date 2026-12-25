@@ -180,6 +180,14 @@ export const CH14: Chapter<Bilingual> = {
         en: 'The **flags** at the top right of the home page (Thai flag = Thai, UK flag = English), or **Language** in Settings, switch the screens between Thai and English at any time. The bridge terms are the same in both.',
       },
     },
+    { kind: 'h', text: { th: 'เล่นกับเพื่อน', en: 'Playing with friends' } },
+    {
+      kind: 'p',
+      text: {
+        th: 'ปุ่มไอคอน **BJJ** ที่มุมซ้ายบนของหน้าแรกเปิดเว็บ Bridge-Jing-Jing ในแท็บใหม่ สำหรับเล่น bridge ออนไลน์กับเพื่อนหรือกับบอท',
+        en: 'The **BJJ** icon at the top left of the home page opens Bridge-Jing-Jing in a new tab, a site for playing bridge online with friends or with bots.',
+      },
+    },
     { kind: 'h', text: { th: 'บัญชี', en: 'Account' } },
     {
       kind: 'p',
