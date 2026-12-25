@@ -36,7 +36,10 @@ const PRIMARY =
 /** The sister site: playing whole boards online with friends. */
 const BJJ_URL = 'https://bjj.1cu.dev/';
 
-/** BJJ's icon at the top left, as tall as the language switch opposite (TASKS M50). */
+/**
+ * BJJ's icon at the top left, as tall as the language switch opposite (TASKS M50).
+ * The corner radius is the icon's own (14 of 64), so the ring follows its edge.
+ */
 function BjjLink() {
   const t = useT();
   return (
@@ -47,7 +50,7 @@ function BjjLink() {
       aria-label={t.home.bjj}
       title={t.home.bjj}
       data-testid="bjj-link"
-      className="absolute top-3 left-3 rounded-xl shadow-md ring-1 ring-white/25 transition hover:ring-2 hover:ring-amber-300 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
+      className="absolute top-3 left-3 rounded-[21.875%] shadow-md ring-1 ring-white/25 transition hover:ring-2 hover:ring-amber-300 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
     >
       <img src="bjj.svg" alt="" width={44} height={44} className="size-11" />
     </a>
