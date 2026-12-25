@@ -152,12 +152,14 @@ test('the BJJ icon at the top left of the home page opens BJJ in a new tab (M50)
     .toBeGreaterThan(0);
   const icon = (await link.boundingBox())!;
   const flags = (await page.getByTestId('language-switch').boundingBox())!;
-  const notice = (await page.getByTestId('test-site-notice').boundingBox())!;
   expect(icon.x).toBeLessThan(20);
   expect(icon.y).toBeLessThan(20);
   expect(icon.x + icon.width).toBeLessThan(flags.x);
-  // Clear of the notice (M26): beside it or above it.
-  expect(icon.x + icon.width <= notice.x || icon.y + icon.height <= notice.y).toBe(true);
+  // Clear of the notice (M26), which only test hosts show: beside it or above it.
+  if (/^(localhost|127\.0\.0\.1)$/.test(new URL(page.url()).hostname)) {
+    const notice = (await page.getByTestId('test-site-notice').boundingBox())!;
+    expect(icon.x + icon.width <= notice.x || icon.y + icon.height <= notice.y).toBe(true);
+  }
 });
 
 // TASKS M23: bug reports and feedback from the floating button on the home page, in both languages.
